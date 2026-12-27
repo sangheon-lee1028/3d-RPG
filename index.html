@@ -15382,10 +15382,7 @@ QUESTS.push(
     const bgl = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:0x7affc0, transparent:true, opacity:0.7, depthWrite:false, fog:false, blending:THREE.AdditiveBlending})); bgl.position.set(0, 80, 0); bgl.scale.set(260, 260, 1); bolt.add(bgl); }
 
   /* ---------- 떠도는 포자 ---------- */
-  const NS = 420, sP = new Float32Array(NS*3), sV = new Float32Array(NS);
-  for(let i=0;i<NS;i++){ sP[i*3] = CTH.x + rand(-45,45); sP[i*3+1] = rand(0,14); sP[i*3+2] = CTH.z + rand(-45,45); sV[i] = rand(0.4,1.3); }
-  const sG = new THREE.BufferGeometry(); sG.setAttribute('position', new THREE.BufferAttribute(sP, 3));
-  const spores = new THREE.Points(sG, new THREE.PointsMaterial({map:asgGlowTex, color:0x5dffa0, size:0.7, sizeAttenuation:true, transparent:true, opacity:0.8, depthWrite:false, blending:THREE.AdditiveBlending})); spores.frustumCulled = false; spores.visible = false; spores.userData.keep = true; spores.userData.noCull = true; scene.add(spores);
+  const sporesF = mkField({n:420, ox:CTH.x, oz:CTH.z, y0:0, y1:14, vy:1.0, size:0.7, color:0x5dffa0, opacity:0.8, tex:asgGlowTex, add:true, sway:0.5}); const spores = sporesF.pt;
 
   let tt = 0, nextBolt = rand(4,9), flash = 0;
   decoTick.push(asgSafe(dt => {
@@ -15398,13 +15395,7 @@ QUESTS.push(
     nextBolt -= dt;
     if(nextBolt <= 0){ nextBolt = rand(6,14); flash = 0.55; const a = rand(0,ZC); bolt.position.set(Math.cos(a)*250, 0, Math.sin(a)*250); bolt.rotation.y = -a + Math.PI/2; bolt.visible = true; }
     if(flash > 0){ flash -= dt; const k = Math.max(0, flash/0.55); hemi.intensity = 0.86 + (Math.sin(flash*50) > -0.2 ? 0.8*k : 0.2*k); if(flash <= 0){ hemi.intensity = 0.86; bolt.visible = false; } }
-    const a = sG.attributes.position.array;
-    for(let i=0;i<NS;i++){
-      let x = a[i*3] + Math.sin(tt*0.7 + i)*0.5*dt, y = a[i*3+1] + sV[i]*dt, z = a[i*3+2] + Math.cos(tt*0.6 + i*1.3)*0.5*dt;
-      if(y > 14) y -= 14; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90;
-      a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z;
-    }
-    sG.attributes.position.needsUpdate = true;
+    sporesF.step(dt, tt);
   }));
   setTimeout(() => { try{ mergeStatic(R); }catch(err){ console.warn('cth-merge', err); } }, 1500);
 }catch(err){ console.warn('cth-deco', err); } })();
@@ -15650,10 +15641,7 @@ function mkSkyGlow(sky, dx, dy, dz, layers, dist){   // 하늘의 해·달: 여�
   const streaks = makeStreaks(sky, 0xfff0c0);
 
   /* ---------- 황금 별먼지 ---------- */
-  const NS = 460, sP = new Float32Array(NS*3), sV = new Float32Array(NS);
-  for(let i=0;i<NS;i++){ sP[i*3] = TOMB.x + rand(-45,45); sP[i*3+1] = rand(0,16); sP[i*3+2] = TOMB.z + rand(-45,45); sV[i] = rand(0.3,1.1); }
-  const sG = new THREE.BufferGeometry(); sG.setAttribute('position', new THREE.BufferAttribute(sP, 3));
-  const dust = new THREE.Points(sG, new THREE.PointsMaterial({map:asgGlowTex, color:0xffd070, size:0.7, sizeAttenuation:true, transparent:true, opacity:0.85, depthWrite:false, blending:THREE.AdditiveBlending})); dust.frustumCulled = false; dust.visible = false; dust.userData.keep = true; dust.userData.noCull = true; scene.add(dust);
+  const dustF = mkField({n:460, ox:TOMB.x, oz:TOMB.z, y0:0, y1:16, vy:0.9, size:0.7, color:0xffd070, opacity:0.85, tex:asgGlowTex, add:true, sway:0.4}); const dust = dustF.pt;
 
   let tt = 0;
   decoTick.push(asgSafe(dt => {
@@ -15664,13 +15652,7 @@ function mkSkyGlow(sky, dx, dy, dz, layers, dist){   // 하늘의 해·달: 여�
     for(const d of dyS){ const k = 1 + Math.sin(tt*0.9)*0.05; d.sp.scale.set(d.sz*k, d.sz*k, 1); }
     for(const f of frags){ const a = f.a + tt*f.sp; f.q.position.set(Math.cos(a)*f.r, f.y + Math.sin(tt*0.8 + f.ph)*1.2, Math.sin(a)*f.r); f.q.rotation.y += dt*0.6; f.q.rotation.x += dt*0.3; }
     tickStreaks(streaks, dt);
-    const a = sG.attributes.position.array;
-    for(let i=0;i<NS;i++){
-      let x = a[i*3] + Math.sin(tt*0.6 + i)*0.4*dt, y = a[i*3+1] + sV[i]*dt, z = a[i*3+2] + Math.cos(tt*0.5 + i*1.3)*0.4*dt;
-      if(y > 16) y -= 16; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90;
-      a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z;
-    }
-    sG.attributes.position.needsUpdate = true;
+    dustF.step(dt, tt);
   }));
   setTimeout(() => { try{ mergeStatic(T); }catch(err){ console.warn('tomb-merge', err); } }, 1500);
 }catch(err){ console.warn('tomb-deco', err); } })();
@@ -15826,10 +15808,7 @@ function mkSkyGlow(sky, dx, dy, dz, layers, dist){   // 하늘의 해·달: 여�
   }
 
   /* ---------- 황금 꽃가루와 반딧불: 천천히 떠올라요 ---------- */
-  const NP = 520, pP = new Float32Array(NP*3), pV = new Float32Array(NP);
-  for(let i=0;i<NP;i++){ pP[i*3] = ALF.x + rand(-45,45); pP[i*3+1] = rand(0,16); pP[i*3+2] = ALF.z + rand(-45,45); pV[i] = rand(0.4,1.5); }
-  const pG = new THREE.BufferGeometry(); pG.setAttribute('position', new THREE.BufferAttribute(pP, 3));
-  const pollen = new THREE.Points(pG, new THREE.PointsMaterial({map:asgGlowTex, color:0xffe28a, size:0.8, sizeAttenuation:true, transparent:true, opacity:0.9, depthWrite:false, blending:THREE.AdditiveBlending})); pollen.frustumCulled = false; pollen.visible = false; pollen.userData.keep = true; pollen.userData.noCull = true; scene.add(pollen);
+  const pollenF = mkField({n:520, ox:ALF.x, oz:ALF.z, y0:0, y1:16, vy:1.3, size:0.8, color:0xffe28a, opacity:0.9, tex:asgGlowTex, add:true, sway:0.5}); const pollen = pollenF.pt;
 
   keepAll(A);
   let tt = 0;
@@ -15839,13 +15818,7 @@ function mkSkyGlow(sky, dx, dy, dz, layers, dist){   // 하늘의 해·달: 여�
     for(const e of ag) e.s.material.opacity = e.op*(0.72 + 0.28*Math.sin(tt*e.k*2 + e.ph));
     for(const s of shafts) s.m.material.opacity = 0.06 + 0.06*(0.5 + 0.5*Math.sin(tt*0.5 + s.ph));
     for(const o of isl) o.q.position.y = o.y + Math.sin(tt*0.3 + o.ph)*3;
-    const a = pG.attributes.position.array;
-    for(let i=0;i<NP;i++){
-      let x = a[i*3] + Math.sin(tt*0.8 + i)*0.5*dt, y = a[i*3+1] + pV[i]*dt, z = a[i*3+2] + Math.cos(tt*0.7 + i*1.3)*0.5*dt;
-      if(y > 16) y -= 16; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90;
-      a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z;
-    }
-    pG.attributes.position.needsUpdate = true;
+    pollenF.step(dt, tt);
   }));
   setTimeout(() => { try{ mergeStatic(A); }catch(err){ console.warn('alf-merge', err); } }, 1500);
 }catch(err){ console.warn('alf-deco', err); } })();
@@ -16077,10 +16050,7 @@ QUESTS.push(
     } }
 
   /* ---------- 눈보라: 플레이어 둘레에서 비스듬히 내려요 ---------- */
-  const NS = 900, snP = new Float32Array(NS*3), snV = new Float32Array(NS);
-  for(let i=0;i<NS;i++){ snP[i*3] = JOT.x + rand(-45,45); snP[i*3+1] = rand(0,30); snP[i*3+2] = JOT.z + rand(-45,45); snV[i] = rand(2.2,5.2); }
-  const snG = new THREE.BufferGeometry(); snG.setAttribute('position', new THREE.BufferAttribute(snP, 3));
-  const snow = new THREE.Points(snG, new THREE.PointsMaterial({map:asgDiscTex, color:0xffffff, size:0.26, sizeAttenuation:true, transparent:true, opacity:0.92, depthWrite:false})); snow.frustumCulled = false; snow.visible = false; snow.userData.keep = true; snow.userData.noCull = true; scene.add(snow);
+  const snowF = mkField({n:900, ox:JOT.x, oz:JOT.z, y0:0, y1:30, vy:-5.2, size:0.26, color:0xffffff, opacity:0.92, tex:asgDiscTex, add:false, sway:0.6, wind:3.4}); const snow = snowF.pt;
 
   keepAll(J);
   let tt = 0;
@@ -16088,13 +16058,7 @@ QUESTS.push(
     const on = !!inJot; skyJ.visible = snow.visible = on; if(!on) return;
     tt += dt; auT.value = tt; skyJ.position.copy(camera.position);
     for(const e of jg) e.s.material.opacity = e.op*(0.72 + 0.28*Math.sin(tt*e.k*2 + e.ph));
-    const a = snG.attributes.position.array, wx = 3.4 + Math.sin(tt*0.3)*1.2, wz = 1.2;
-    for(let i=0;i<NS;i++){
-      let x = a[i*3] + (wx + Math.sin(tt*1.3 + i)*0.6)*dt, y = a[i*3+1] - snV[i]*dt, z = a[i*3+2] + (wz + Math.cos(tt*1.1 + i)*0.5)*dt;
-      if(y < 0) y += 30; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90;
-      a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z;
-    }
-    snG.attributes.position.needsUpdate = true;
+    snowF.step(dt, tt);
   }));
   setTimeout(() => { try{ mergeStatic(J); }catch(err){ console.warn('jot-merge', err); } }, 1500);
 }catch(err){ console.warn('jot-deco', err); } })();
@@ -16382,10 +16346,7 @@ QUESTS.push(
   /* ---------- 날아다니는 새와 모래바람 ---------- */
   const birds = new THREE.Group(); birds.userData.keep = true; birds.userData.noMerge = true; scene.add(birds); const bl = [];
   for(let i=0;i<7;i++){ const b = asgBird(i%3 ? 0xf4f0e0 : 0x3a3a3a, 1.8, i%3 ? 0x2a2a2a : 0x4a4a4a); birds.add(b.g); bl.push({b, r:rand(35,80), sp:rand(0.18,0.3)*(i%2 ? 1 : -1), y:rand(24,38), ph:rand(0,6.28)}); }
-  const NS = 360, sP = new Float32Array(NS*3), sV = new Float32Array(NS);
-  for(let i=0;i<NS;i++){ sP[i*3] = DUAT.x + rand(-45,45); sP[i*3+1] = rand(0.2,6); sP[i*3+2] = DUAT.z + rand(-45,45); sV[i] = rand(5,10); }
-  const sG = new THREE.BufferGeometry(); sG.setAttribute('position', new THREE.BufferAttribute(sP, 3));
-  const sand = new THREE.Points(sG, new THREE.PointsMaterial({map:asgDiscTex, color:0xf0d4a0, size:0.22, sizeAttenuation:true, transparent:true, opacity:0.7, depthWrite:false})); sand.frustumCulled = false; sand.visible = false; sand.userData.keep = true; sand.userData.noCull = true; scene.add(sand);
+  const sandF = mkField({n:360, ox:DUAT.x, oz:DUAT.z, y0:0.2, y1:6, vy:0, size:0.22, color:0xf0d4a0, opacity:0.7, tex:asgDiscTex, add:false, sway:0.8, wind:7.5}); const sand = sandF.pt;
 
   keepAll(D); keepAll(F); keepAll(birds);
   let tt = 0;
@@ -16395,13 +16356,7 @@ QUESTS.push(
     for(const e of dg) e.s.material.opacity = e.op*(0.7 + 0.3*Math.sin(tt*e.k*2 + e.ph));
     for(const f of fl){ const k = Math.sin(tt*9 + f.ph); f.f1.scale.set(1 + k*0.12, 1 + Math.sin(tt*7 + f.ph*2)*0.2, 1 + k*0.12); f.f2.scale.y = 1 + Math.sin(tt*11 + f.ph)*0.3; }
     for(const o of bl){ const a = tt*o.sp + o.ph; o.b.g.position.set(P.x + Math.cos(a)*o.r, o.y + Math.sin(tt*0.7 + o.ph)*2, P.z + Math.sin(a)*o.r); o.b.g.rotation.y = -a + (o.sp > 0 ? 0 : Math.PI); const w = Math.sin(tt*5 + o.ph)*0.6; o.b.wl.rotation.z = w; o.b.wr.rotation.z = -w; }
-    const a = sG.attributes.position.array;
-    for(let i=0;i<NS;i++){
-      let x = a[i*3] + sV[i]*dt, y = a[i*3+1] + Math.sin(tt*2 + i)*0.4*dt, z = a[i*3+2] + Math.sin(tt*0.6 + i)*0.8*dt;
-      const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90;
-      a[i*3] = x; a[i*3+1] = y < 0.1 ? 0.2 : y; a[i*3+2] = z;
-    }
-    sG.attributes.position.needsUpdate = true;
+    sandF.step(dt, tt);
   }));
   setTimeout(() => { try{ mergeStatic(D); }catch(err){ console.warn('duat-merge', err); } }, 1500);
 }catch(err){ console.warn('duat-deco', err); } })();
@@ -17177,10 +17132,7 @@ function osiTick(dt){
   const streaks = makeStreaks(sky, 0xe8f0ff);
 
   /* ---------- 영혼불 ---------- */
-  const NW = 300, wP = new Float32Array(NW*3), wV = new Float32Array(NW);
-  for(let i=0;i<NW;i++){ wP[i*3] = OSI.x + rand(-45,45); wP[i*3+1] = rand(0.5,8); wP[i*3+2] = OSI.z + rand(-45,60); wV[i] = rand(0.3,0.9); }
-  const wG = new THREE.BufferGeometry(); wG.setAttribute('position', new THREE.BufferAttribute(wP, 3));
-  const wisp = new THREE.Points(wG, new THREE.PointsMaterial({map:asgGlowTex, color:0x7affc0, size:0.9, sizeAttenuation:true, transparent:true, opacity:0.8, depthWrite:false, blending:THREE.AdditiveBlending})); wisp.frustumCulled = false; wisp.visible = false; wisp.userData.keep = true; wisp.userData.noCull = true; scene.add(wisp);
+  const wispF = mkField({n:300, ox:OSI.x, oz:OSI.z + 7, half:52, y0:0.5, y1:8, vy:0.6, size:0.9, color:0x7affc0, opacity:0.8, tex:asgGlowTex, add:true, sway:0.5}); const wisp = wispF.pt;
 
   let tt = 0;
   decoTick.push(asgSafe(dt => {
@@ -17189,10 +17141,7 @@ function osiTick(dt){
     for(const e of og) e.s.material.opacity = e.op*(0.75 + 0.25*Math.sin(tt*e.k*2 + e.ph));
     for(const q of torches){ const k = 1 + Math.sin(tt*9 + q.ph)*0.18; q.f.scale.set(k, 1.1/k, k); }
     tickStreaks(streaks, dt);
-    const a = wG.attributes.position.array;
-    for(let i=0;i<NW;i++){ let x = a[i*3] + Math.sin(tt*0.6 + i)*0.5*dt, y = a[i*3+1] + wV[i]*0.5*dt, z = a[i*3+2] + Math.cos(tt*0.5 + i*1.3)*0.5*dt;
-      if(y > 8) y -= 8; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90; a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z; }
-    wG.attributes.position.needsUpdate = true;
+    wispF.step(dt, tt);
   }));
   setTimeout(() => { try{ mergeStatic(O); }catch(err){ console.warn('osi-merge', err); } }, 1500);
 }catch(err){ console.warn('osi-deco', err); } })();
@@ -17608,10 +17557,7 @@ function pastTick(dt){
   const BD = new THREE.Group(); BD.userData.keep = true; BD.userData.noMerge = true; BD.visible = false; scene.add(BD); const bl = [];
   for(let i=0;i<6;i++){ const b = asgBird(i%2 ? 0xf0ece0 : 0x4a3a2a, 1.6, i%2 ? 0x8a8a8a : 0x3a2a1a); BD.add(b.g); bl.push({b, r:rand(30,75), sp:rand(0.12,0.24)*(i%2 ? 1 : -1), y:rand(22,40), ph:rand(0,6.28)}); }
   keepAll(BD);
-  const NP = 380, pP = new Float32Array(NP*3), pV = new Float32Array(NP);
-  for(let i=0;i<NP;i++){ pP[i*3] = PAST.x + rand(-45,45); pP[i*3+1] = rand(0.3,9); pP[i*3+2] = PAST.z + rand(-45,45); pV[i] = rand(0.2,0.7); }
-  const pG = new THREE.BufferGeometry(); pG.setAttribute('position', new THREE.BufferAttribute(pP, 3));
-  const pol = new THREE.Points(pG, new THREE.PointsMaterial({map:asgDiscTex, color:0xfff4c0, size:0.3, sizeAttenuation:true, transparent:true, opacity:0.75, depthWrite:false})); pol.frustumCulled = false; pol.visible = false; pol.userData.keep = true; pol.userData.noCull = true; scene.add(pol);
+  const polF = mkField({n:380, ox:PAST.x, oz:PAST.z, y0:0.3, y1:9, vy:0.3, size:0.3, color:0xfff4c0, opacity:0.75, tex:asgDiscTex, add:false, sway:0.5, wind:0.6}); const pol = polF.pt;
 
   let tt = 0;
   decoTick.push(asgSafe(dt => {
@@ -17620,10 +17566,7 @@ function pastTick(dt){
     for(const c of clouds){ c.a += c.sp*dt; c.q.position.x = Math.cos(c.a)*c.r; c.q.position.z = Math.sin(c.a)*c.r; c.q.rotation.y = -c.a + Math.PI/2; }
     for(const p of puffs){ p.t += dt; if(p.t > 5) p.t -= 5; const k = p.t/5; p.sp.position.set(p.x + Math.sin(p.w + tt*0.4)*0.6 + k*3.2, 5.5 + k*13, p.z + k*1.2); const s = 1.4 + k*5; p.sp.scale.set(s, s, 1); p.sp.material.opacity = Math.sin(Math.min(1, k)*Math.PI)*0.38; }
     for(const o of bl){ const a = tt*o.sp + o.ph; o.b.g.position.set(P.x + Math.cos(a)*o.r, o.y + Math.sin(tt*0.7 + o.ph)*2, P.z + Math.sin(a)*o.r); o.b.g.rotation.y = -a + (o.sp > 0 ? 0 : Math.PI); const w = Math.sin(tt*5 + o.ph)*0.6; o.b.wl.rotation.z = w; o.b.wr.rotation.z = -w; }
-    const a = pG.attributes.position.array;
-    for(let i=0;i<NP;i++){ let x = a[i*3] + (Math.sin(tt*0.5 + i)*0.5 + 0.6)*dt, y = a[i*3+1] + Math.sin(tt*0.8 + i*2)*0.25*dt + pV[i]*0.2*dt, z = a[i*3+2] + Math.cos(tt*0.4 + i)*0.4*dt;
-      if(y > 9) y -= 9; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90; a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z; }
-    pG.attributes.position.needsUpdate = true;
+    polF.step(dt, tt);
   }));
   setTimeout(() => { try{ mergeStatic(D); }catch(err){ console.warn('past-merge', err); } }, 1500);
 }catch(err){ console.warn('past-deco', err); } })();
