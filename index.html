@@ -2292,7 +2292,7 @@ for(let i=0;i<14;i++){
   sunG.traverse(o => { o.frustumCulled = false; }); sunG.userData.keep = true; scene.add(sunG);
   const sunDir = new THREE.Vector3(0.55, 0.3, -0.78).normalize();
   // 그라데이션 하늘 돔: 땅 가까이는 안개색, 위로 갈수록 짙어져요 (낮·천국·지옥마다 색이 달라요)
-  const SKIES = {0x9fd8ff:[0x9fd8ff, 0x4f98e6], 0xcfeaff:[0xf3ecff, 0x9cc4ff], 0x2a0a0e:[0x6a1c12, 0x10030a], 0xd6ecff:[0xfff3da, 0x86c0ff], 0x9fd4f0:[0x9fd4f0, 0x5aa0e0], 0x8fb8d8:[0x8fb8d8, 0x5a88b8], 0xd6a890:[0xf6c49c, 0x241f5c, 0xb8689a], 0x8a98a8:[0xd2e6f4, 0x1c2e6e, 0x6a8ac8], 0x4a1410:[0x8a3418, 0x1a0604], 0x2a0a04:[0x8a2a0a, 0x120402]};
+  const SKIES = {0x9fd8ff:[0x9fd8ff, 0x4f98e6], 0xcfeaff:[0xf3ecff, 0x9cc4ff], 0x2a0a0e:[0x6a1c12, 0x10030a], 0xd6ecff:[0xfff3da, 0x86c0ff], 0x9fd4f0:[0x9fd4f0, 0x5aa0e0], 0x8fb8d8:[0x8fb8d8, 0x5a88b8], 0xcfeee8:[0xffe6cc, 0x3c74d4, 0x9ad8e6], 0xd6a890:[0xf6c49c, 0x241f5c, 0xb8689a], 0x8a98a8:[0xd2e6f4, 0x1c2e6e, 0x6a8ac8], 0x4a1410:[0x8a3418, 0x1a0604], 0x2a0a04:[0x8a2a0a, 0x120402]};
   const skyU = {uHor:{value:new THREE.Color(0x9fd8ff)}, uZen:{value:new THREE.Color(0x4f98e6)}, uMid:{value:new THREE.Color(0x77b8f0)}};
   const dome = new THREE.Mesh(new THREE.SphereGeometry(440, 24, 14), new THREE.ShaderMaterial({
     uniforms:skyU, side:THREE.BackSide, depthWrite:false, fog:false,
@@ -17148,8 +17148,8 @@ const isSeon = () => inOly && Math.hypot(P.x - SEON.x, P.z - SEON.z) < 300;
 const seonOpen = () => !!P.pastWin && P.level >= SEON_LV;
 function seonDone(k){ return !!(P.seonWin && P.seonWin[k]); }
 function seonEnv(){
-  scene.background.setHex(0xcfeee8); scene.fog.color.setHex(0xe6f6ef); scene.fog.near = 100; scene.fog.far = 380;
-  hemi.color.setHex(0xfff6e0); hemi.groundColor.setHex(0xa8c8a8); hemi.intensity = 0.55; sun.color.setHex(0xffeccc);
+  scene.background.setHex(0xcfeee8); scene.fog.color.setHex(0xf4ecda); scene.fog.near = 90; scene.fog.far = 400;
+  hemi.color.setHex(0xfff2d8); hemi.groundColor.setHex(0xb4d0b0); hemi.intensity = 0.62; sun.color.setHex(0xffe2b0);
 }
 const SKG = 0xffc93c;
 function seonHalo(b, y, z, r, n, mats, speed, axis){
@@ -17839,6 +17839,74 @@ function seonSkip(){ return seonNpcs.map(o => o.g).concat(seonPeachG || [], seon
     const B = SEON_BOSS.indra; talkers.push({when:() => isSeon() && !DG.active, name:B.name, pos:W(0, -88), range:7, get hint(){ return `F를 눌러 제석천에게 도전하기 ⚡${seonDone('indra') ? ' (재도전)' : ''}`; }, talk:() => seonChallenge('indra')}); }
   keepAll(g);
 })();
+
+/* ============ 선계 곤륜산 분위기 꾸미기: 노을빛 옥색 하늘, 무지개, 하늘을 나는 용, 빛기둥, 연등, 소원 등불, 해태 석상 ============ */
+(function(){ try{
+  const g = seonG, RED = 0xb8342a, GDC = 0xffc93c;
+  const col = (x, z, r) => circles.push({x:SEON.x + x, z:SEON.z + z, r});
+  const sGlows = [];
+  const glow = (par, x, y, z, c, sx, sy, op) => { const sp = asgGlow(par, x, y, z, c, sx, sy, op, 0); sGlows.push({s:sp, op, ph:Math.random()*6.28}); return sp; };
+  const A = new THREE.Group(); A.userData.noMerge = true; g.add(A);
+  const skyZ = new THREE.Group(); skyZ.userData.keep = true; skyZ.userData.noCull = true; scene.add(skyZ);
+  [0xff5a5a, 0xff9a4a, 0xffe05a, 0x6ad86a, 0x4ac8ff, 0x6a7aff, 0xb06aff].forEach((c, i) => {
+    const r = 300 - i*6, m = new THREE.Mesh(new THREE.RingGeometry(r - 5.6, r, 72, 1, 0, Math.PI), new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:0.3, depthWrite:false, fog:false, side:THREE.DoubleSide}));
+    m.position.set(70, -70, -330); m.userData.keep = true; skyZ.add(m);
+  });
+  for(const [sz, c, o] of [[380,0xffd08a,0.22],[210,0xffe6b0,0.36],[90,0xfff6dc,0.7]]){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:c, transparent:true, opacity:o, depthWrite:false, fog:false, blending:THREE.AdditiveBlending})); sp.position.set(-150, 150, -300); sp.scale.set(sz, sz, 1); skyZ.add(sp); }
+  const NS = 34, dragon = [];
+  for(let i=0;i<NS;i++){
+    const q = new THREE.Group(), sc = 1.5*(i === 0 ? 1.25 : Math.max(0.3, 1 - Math.pow(i/NS, 1.5)*0.75)); A.add(q);
+    const nb = (w,h,d,c,x,y,z) => box(w*sc,h*sc,d*sc,gm(c),x*sc,y*sc,z*sc,q,true);
+    if(i === 0){
+      nb(3.6,3,4.2,0x2ac0b0,0,0,0); nb(2.8,1.8,3.2,0xe8fff8,0,-0.9,1.6); nb(2.4,2,2.8,0x38d4c0,0,0.1,3.6); nb(1.8,0.5,1.6,0xfff4d0,0,-1.1,3.8);
+      for(const s of [-1,1]){ tilt(nb(0.5,3.2,0.5,GDC,s*1.2,2.4,-0.6), -0.5, 0, s*0.25); nb(0.7,0.7,0.5,0xff3a2a,s*1.55,0.9,2.1); nb(0.14,0.14,5.5,0xffe680,s*1.3,-0.8,5.6); nb(0.14,0.14,4.4,0xffe680,s*1.0,0.4,5.2); }
+      nb(1.2,1.8,3.4,GDC,0,2.1,-0.4);
+    } else {
+      nb(2.8,2.6,3.5,i%2 ? 0xe8fff8 : 0x2ac0b0,0,0,0); nb(1.8,1.2,3.1,0xffe9a0,0,-1.2,0);
+      nb(0.5,i%2 ? 1.6 : 1.1,1.8,GDC,0,1.8,0);
+      if(i % 6 === 3) for(const s of [-1,1]) nb(0.3,0.3,2.6,0xe8fff8,s*2.4,-0.6,0);
+    }
+    dragon.push(q);
+  }
+  const DP = a => { const r = 150 + Math.sin(a*2)*16; return {x:Math.cos(a)*r, y:66 + Math.sin(a*3 + T*0.7)*9, z:Math.sin(a)*r - 7}; };
+  const pearl = new THREE.Group(); A.add(pearl); box(1.6,1.6,1.6,gm(0xfff0a0),0,0,0,pearl,true); asgGlow(pearl, 0, 0, 0, 0xffe680, 14, 14, 0.8, 0);
+  const beams = [];
+  for(const [x, z, c, w] of [[58,-10,0x7aff9a,3],[0,42,0x6aa8ff,3],[-58,-10,0xff6a5a,3],[0,-66,0x6aff8a,3],[46,58,0xff7a3a,3],[48,-54,0x8aa0ff,3],[-46,58,0xff8ab8,3],[0,-10,0xfff0b0,7]]){
+    const mt = new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:0.14, depthWrite:false, fog:false, blending:THREE.AdditiveBlending});
+    box(w, 120, w, mt, x, 60, z, A, true); const mt2 = mt.clone(); mt2.opacity = 0.1; box(w*2.4, 120, w*2.4, mt2, x, 60, z, A, true);
+    beams.push({m:[mt, mt2], ph:Math.random()*6.28, o:[0.14, 0.1]});
+  }
+  { const ring = new THREE.Group(); ring.position.set(0, 7, -10); g.add(ring);
+    for(let i=0;i<8;i++){ const a = i/8*Math.PI*2, c = i % 2 ? 0xffd23f : 0x7fffe0; box(1.6, 1.6, 1.6, gm(c), Math.cos(a)*27, 0, Math.sin(a)*27, ring, true); box(0.5, 4.4, 0.5, gm(c), Math.cos(a)*27, 0, Math.sin(a)*27, ring, true); asgGlow(ring, Math.cos(a)*27, 0, Math.sin(a)*27, c, 9, 9, 0.5, 0); }
+    gateSpin.push({g:ring, axis:'y', speed:0.18}); }
+  for(let z=90; z>=-60; z-=8){ if(Math.abs(z + 10) < 10 || Math.abs(z - 58) < 8 || Math.abs(z - 42) < 12) continue;
+    box(10.6, 0.14, 0.14, 0x6a3a1a, 0, 6.4, z, g, true);
+    for(const x of [-3.4, 0, 3.4]){ box(0.06, 0.8, 0.06, 0x6a3a1a, x, 5.9, z, g, true); box(1.0, 1.3, 1.0, RED, x, 4.9, z, g, true); box(0.7, 1.0, 0.7, gm(0xffb02e), x, 4.9, z, g, true); box(1.2, 0.2, 1.2, GDC, x, 5.65, z, g, true); box(1.2, 0.2, 1.2, GDC, x, 4.2, z, g, true); box(0.12, 0.9, 0.12, 0xffd23f, x, 3.6, z, g, true); }
+    if(z % 16 === 0) asgGlow(g, 0, 4.9, z, 0xffa030, 10, 4, 0.34, 0); }
+  const lion = (x, z, ry) => { const f = new THREE.Group(); f.position.set(x, 0, z); f.rotation.y = ry; g.add(f);
+    box(3.2, 0.9, 3.6, 0x9a948a, 0, 0.45, 0, f); box(2.6, 0.3, 3.0, GDC, 0, 1.05, 0, f, true);
+    box(1.8, 1.8, 2.6, 0xe9e4d4, 0, 2.1, -0.2, f); box(1.5, 1.5, 1.5, 0xe9e4d4, 0, 3.6, 0.5, f); box(1.9, 1.9, 0.5, 0x3aa880, 0, 3.6, -0.2, f, true); box(0.9, 0.7, 0.8, 0xd8d0be, 0, 3.3, 1.4, f, true);
+    for(const s of [-1,1]){ box(0.3, 0.3, 0.12, 0x1a1a1a, s*0.4, 3.85, 1.26, f, true); box(0.4, 0.4, 0.3, 0xe9e4d4, s*0.8, 4.5, 0.4, f, true); box(0.5, 1.2, 0.5, 0xe9e4d4, s*0.6, 1.0, 0.9, f, true); }
+    box(0.6, 1.4, 0.6, 0x3aa880, 0, 2.8, -1.7, f, true); box(0.9, 0.9, 0.9, GDC, 0, 1.6, 1.1, f, true);
+    col(x, z, 1.7); };
+  lion(-9.4, 24.5, 0.2); lion(9.4, 24.5, -0.2); lion(-14, -80, 0.1); lion(14, -80, -0.1);
+  glow(g, 0, 26, -100, 0xffd86a, 110, 60, 0.3); glow(g, 0, 8, -90, 0xb88aff, 70, 30, 0.2);
+  const lant = [];
+  for(let i=0;i<22;i++){ const q = new THREE.Group(); A.add(q); box(1.1, 1.5, 1.1, gm(i % 3 ? 0xffb04a : 0xff7a5a), 0, 0, 0, q, true); box(1.3, 0.2, 1.3, GDC, 0, 0.8, 0, q, true); box(0.9, 0.2, 0.9, GDC, 0, -0.8, 0, q, true); asgGlow(q, 0, 0, 0, 0xffa040, 7, 7, 0.55, 0);
+    lant.push({q, x:rand(-95, 95), z:rand(-120, 105), y:rand(-6, 100), sp:rand(1.6, 3.0), ph:Math.random()*6.28}); }
+  decoTick.push(asgSafe(dt => {
+    const on = isSeon(); A.visible = on; skyZ.visible = on; if(!on) return;
+    skyZ.position.set(camera.position.x, 0, camera.position.z);
+    for(const o of sGlows) o.s.material.opacity = o.op*(0.82 + Math.sin(T*1.5 + o.ph)*0.18);
+    for(const b of beams){ const k = 0.8 + Math.sin(T*0.9 + b.ph)*0.2; b.m[0].opacity = b.o[0]*k; b.m[1].opacity = b.o[1]*k; }
+    const a0 = T*0.1;
+    for(let i=0;i<NS;i++){ const a = a0 - i*0.03, p = DP(a), n = DP(a + 0.012), dx = n.x - p.x, dy = n.y - p.y, dz = n.z - p.z, q = dragon[i];
+      q.position.set(p.x, p.y, p.z); q.rotation.order = 'YXZ'; q.rotation.y = Math.atan2(dx, dz); q.rotation.x = -Math.atan2(dy, Math.hypot(dx, dz)); q.rotation.z = Math.sin(T*1.5 - i*0.4)*0.12; }
+    { const p = DP(a0 + 0.04); pearl.position.set(p.x, p.y + 1 + Math.sin(T*2)*0.6, p.z); }
+    for(const l of lant){ l.y += l.sp*dt; if(l.y > 105){ l.y = -8; l.x = rand(-95, 95); l.z = rand(-120, 105); } l.q.position.set(l.x + Math.sin(T*0.5 + l.ph)*3, l.y, l.z + Math.cos(T*0.4 + l.ph)*2); l.q.rotation.y = T*0.3 + l.ph; }
+  }));
+  keepAll(A); keepAll(skyZ);
+}catch(err){ console.warn('seon-deco', err); } })();
 // ── 곤륜 단련실: 고급 무기술(최대 Lv.9) · 고급 방어술(최대 Lv.6) ──
 const W3_MAX = 9, A3_MAX = 6, A3_DEF = 12;
 function w3Lv(k){ return (P.wlv3 || {})[k] || 0; }
