@@ -12005,7 +12005,7 @@ function carcEnv(){
   hemi.color.setHex(0xe8d080); hemi.groundColor.setHex(0x0a0804); hemi.intensity = 0.72; sun.color.setHex(0xffe08a);
 }
 function carcTick(dt){
-  if(Math.random() < 0.6) emitRise(P.x + rand(-25,25), rand(0.2,1), P.z + rand(-25,25), Math.random() < 0.7 ? 0xffd23f : 0x14100a);
+  if(Math.random() < 0.15) emitRise(P.x + rand(-25,25), rand(0.2,1), P.z + rand(-25,25), Math.random() < 0.7 ? 0xffd23f : 0x14100a);
 }
 // 잡몹: 노란 망령, 광신도, 비아키, 검은 별의 새끼
 function buildCarcWraith(){
@@ -12992,7 +12992,7 @@ function runePillar(par, x, z, h, col, cap, rune){
 const asgGods = [];
 function asgEnv(){
   const z = inAsg;
-  if(z === 'nif'){ scene.background.setHex(0x8a98a8); scene.fog.color.setHex(0xa8b4c2); scene.fog.near = 25; scene.fog.far = 170; hemi.color.setHex(0xdfefff); hemi.groundColor.setHex(0x5a6a80); hemi.intensity = 0.82; sun.color.setHex(0xcfe6ff); }
+  if(z === 'nif'){ scene.background.setHex(0x8a98a8); scene.fog.color.setHex(0xa8b4c2); scene.fog.near = 25; scene.fog.far = 170; hemi.color.setHex(0xdfefff); hemi.groundColor.setHex(0x5a6a80); hemi.intensity = 0.74; sun.color.setHex(0xcfe6ff); }
   else if(z === 'mus'){ scene.background.setHex(0x2a0a04); scene.fog.color.setHex(0x4a1406); scene.fog.near = 25; scene.fog.far = 170; hemi.color.setHex(0xffa070); hemi.groundColor.setHex(0x2a0804); hemi.intensity = 0.75; sun.color.setHex(0xff8a4a); }
   else if(z === 'hall'){ scene.background.setHex(0x1a1008); scene.fog.color.setHex(0x2a1a0c); scene.fog.near = 40; scene.fog.far = 140; hemi.color.setHex(0xffd8a0); hemi.groundColor.setHex(0x3a2410); hemi.intensity = 0.95; sun.color.setHex(0xffc890); }
   else if(ragOn()){ scene.background.setHex(0x4a1410); scene.fog.color.setHex(0x6a2014); scene.fog.near = 90; scene.fog.far = 420; hemi.color.setHex(0xffb090); hemi.groundColor.setHex(0x3a1008); hemi.intensity = 0.8; sun.color.setHex(0xff8a5a); }
@@ -13001,7 +13001,7 @@ function asgEnv(){
 function asgTick(dt){
   if(DG.active) return;
   const c = inAsg === 'nif' ? [0xffffff, 0xbff4ff] : inAsg === 'mus' ? [0xff7a1f, 0xffd23f] : ragOn() ? [0xff5a3a, 0xffd23f] : [0xffe680, 0xffffff];
-  if(Math.random() < 0.55) emitRise(P.x + rand(-25,25), rand(0.2,1), P.z + rand(-25,25), c[Math.random() < 0.6 ? 0 : 1]);
+  if(Math.random() < (inAsg === 'nif' || inAsg === 'mus' ? 0.15 : 0.55)) emitRise(P.x + rand(-25,25), rand(0.2,1), P.z + rand(-25,25), c[Math.random() < 0.6 ? 0 : 1]);
   dwarfTick(dt); runeTick(dt);
   raidTick();
   if(inAsg === 'city' || inAsg === 'hall') for(const q of asgGods){ const d = Math.hypot(P.x - q.x, P.z - q.z); q.w.rotation.y = lerpAng(q.w.rotation.y, d < 16 ? Math.atan2(P.x - q.x, P.z - q.z) : q.rot, 1 - Math.exp(-3*dt)); q.w.position.y = q.y0 + Math.sin(T*1.4 + q.ph)*0.1; }
@@ -15126,7 +15126,7 @@ function mineEnv(){
 }
 function mineTick(dt){
   for(const n of oreNodes){ if(n.cd > 0){ n.cd -= dt; if(n.cd <= 0){ n.cd = 0; n.cr.visible = true; } } }
-  if(inMine && Math.random() < 0.35) emitRise(P.x + rand(-12,12), rand(0.2,2), P.z + rand(-20,20), Math.random() < 0.6 ? 0x5dff8a : 0xffffff);
+  if(inMine && Math.random() < 0.1) emitRise(P.x + rand(-12,12), rand(0.2,2), P.z + rand(-20,20), Math.random() < 0.6 ? 0x5dff8a : 0xffffff);
 }
 QUESTS.push(
   {mtask:'ore', title:'툴루 광산: 툴루 광석 캐기', desc:'르뤼에 도착 지점 오른쪽의 툴루 광산에 들어가 초록빛 광맥에서 F를 눌러 툴루 광석 15개를 캐요. 광석은 캘 때마다 돈으로 바꿔 줘요 (권장 Lv.85)', type:'ore', need:15, reward:{exp:30000}},
@@ -15429,6 +15429,178 @@ function tickStreaks(list, dt){
     if(s.t > 0.9){ s.on = false; s.m.visible = false; s.t = -rand(3,8); }
   }
 }
+/* ============ 나머지 지역 분위기·맵 꾸미기 (니플헤임 · 무스펠헤임 · 툴루 광산 · 카르코사 · 올림포스) ============ */
+function mkField(o){   // 플레이어 둘레를 돌며 떠다니는 입자 한 묶음: 눈·불씨·먼지·반짝이
+  const n = o.n, half = o.half || 45, p = new Float32Array(n*3), v = new Float32Array(n);
+  for(let i=0;i<n;i++){ p[i*3] = o.ox + rand(-half, half); p[i*3+1] = rand(o.y0, o.y1); p[i*3+2] = o.oz + rand(-half, half); v[i] = rand(0.5, 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pt = new THREE.Points(g, new THREE.PointsMaterial({map:o.tex, color:o.color, size:o.size, sizeAttenuation:true, transparent:true, opacity:o.opacity, depthWrite:false, blending:o.add ? THREE.AdditiveBlending : THREE.NormalBlending}));
+  pt.frustumCulled = false; pt.visible = false; pt.userData.keep = true; pt.userData.noCull = true; scene.add(pt);
+  const sw = o.sway === undefined ? 0.4 : o.sway, H2 = half*2, span = o.y1 - o.y0;
+  return {pt, step(dt, tt){
+    const a = g.attributes.position.array;
+    for(let i=0;i<n;i++){
+      let x = a[i*3] + (Math.sin(tt*0.6 + i)*sw + (o.wind || 0))*dt, y = a[i*3+1] + o.vy*v[i]*dt, z = a[i*3+2] + Math.cos(tt*0.5 + i*1.3)*sw*dt;
+      if(y > o.y1) y -= span; else if(y < o.y0) y += span;
+      const dx = x - P.x, dz = z - P.z; if(dx > half) x -= H2; else if(dx < -half) x += H2; if(dz > half) z -= H2; else if(dz < -half) z += H2;
+      a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z;
+    }
+    g.attributes.position.needsUpdate = true;
+  }};
+}
+function mkSkyGlow(sky, dx, dy, dz, layers, dist){   // 하늘의 해·달: 여러 겹의 빛 [크기, 색, 투명도, 원판여부, 가산]
+  const l = Math.hypot(dx,dy,dz), grp = new THREE.Group(); grp.position.set(dx/l*dist, dy/l*dist, dz/l*dist); sky.add(grp);
+  for(const [sz, c, op, disc, add] of layers){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:disc ? asgDiscTex : asgGlowTex, color:c, transparent:true, opacity:op, depthWrite:false, fog:false, blending:add ? THREE.AdditiveBlending : THREE.NormalBlending})); sp.scale.set(sz, sz, 1); grp.add(sp); }
+  return grp;
+}
+
+/* ---------- 니플헤임: 서리 소나무 · 얼음 수정 · 떠도는 안개 · 눈보라 ---------- */
+(function(){ try{
+  const N = new THREE.Group(); N.position.set(NIF.x, 0, NIF.z); scene.add(N);
+  const nb = (w,h,d,c,x,y,z,p) => box(w,h,d,c,x,y,z,p || N,true);
+  const ZC = Math.PI*2, pl = [], glow = (p, x, y, z, col, s, op, k) => { const sp = asgGlow(p, x, y, z, col, s, s, op, 0); if(k) pl.push({s:sp, op, ph:Math.random()*6.28, k}); return sp; };
+  const okSpot = (x, z) => !(Math.abs(x) < 9 && z > 38) && Math.hypot(x, z + 8) > 14;
+  for(let i=0;i<26;i++) nb(rand(6,14), 0.04, rand(6,14), i%2 ? 0xa4bcd4 : 0xdcecf8, rand(-58,58), 0.12, rand(-58,58));
+  for(let i=0, n=0;i<200 && n<30;i++){
+    const a = rand(0,ZC), R = rand(42,58), x = Math.cos(a)*R, z = Math.sin(a)*R; if(!okSpot(x, z)) continue; n++; const s = rand(0.9,1.4), h = rand(5,8)*s;
+    nb(0.9*s, h, 0.9*s, 0x4a3a30, x, h/2, z);
+    for(let k=0;k<4;k++){ const w = (4.8 - k*1)*s; nb(w, 1.7*s, w, k%2 ? 0x2c5a4a : 0x346a56, x, h*0.55 + k*1.4*s, z); nb(w*0.8, 0.5*s, w*0.8, 0xf4faff, x, h*0.55 + k*1.4*s + 0.95*s, z); }
+    circles.push({x:NIF.x + x, z:NIF.z + z, r:0.9*s});
+  }
+  for(let i=0, n=0;i<200 && n<14;i++){
+    const cx = rand(-54,54), cz = rand(-54,50); if(!okSpot(cx, cz)) continue; n++;
+    for(let k=0;k<5;k++){ const h = rand(2,6)*(k ? 0.6 : 1); tilt(nb(rand(0.6,1.2), h, rand(0.6,1.2), k%2 ? 0xbff4ff : 0x8ad8f4, cx + rand(-1.4,1.4), h/2, cz + rand(-1.4,1.4)), rand(-0.3,0.3), rand(0,3), rand(-0.3,0.3)); }
+    glow(N, cx, 3.4, cz, 0x9af0ff, 6.5, 0.42, 1 + (n%3)*0.3); circles.push({x:NIF.x + cx, z:NIF.z + cz, r:1.4});
+  }
+  keepAll(N);
+  const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
+  mkSkyGlow(sky, -0.4, 0.45, -0.8, [[260,0xdff0ff,0.28,0,1],[96,0xf4faff,0.55,0,1],[34,0xffffff,0.9,1,0]], 360);
+  const mists = []; for(let i=0;i<14;i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:0xeaf4ff, transparent:true, opacity:0.2, depthWrite:false})); sp.scale.set(rand(26,44), rand(8,14), 1); N.add(sp); mists.push({sp, x:rand(-60,60), z:rand(-60,60), y:rand(3,9), sp2:rand(0.8,2)}); }
+  const snow = mkField({n:900, ox:NIF.x, oz:NIF.z, y0:0, y1:24, vy:-3.2, size:0.28, color:0xffffff, opacity:0.9, tex:asgDiscTex, sway:0.8, wind:1.6});
+  let tt = 0;
+  decoTick.push(asgSafe(dt => {
+    const on = inAsg === 'nif' && !DG.active; sky.visible = snow.pt.visible = on; for(const m of mists) m.sp.visible = on; if(!on) return;
+    tt += dt; sky.position.copy(camera.position); snow.step(dt, tt);
+    for(const e of pl) e.s.material.opacity = e.op*(0.7 + 0.3*Math.sin(tt*e.k*2 + e.ph));
+    for(const m of mists){ m.x += m.sp2*dt; if(m.x > 62) m.x = -62; m.sp.position.set(m.x, m.y + Math.sin(tt*0.3 + m.z)*0.8, m.z); }
+  }));
+  setTimeout(() => { try{ mergeStatic(N); }catch(err){ console.warn('nif2-merge', err); } }, 1500);
+}catch(err){ console.warn('nif-deco2', err); } })();
+
+/* ---------- 무스펠헤임: 현무암 기둥 · 용암 웅덩이 · 불기둥 · 화산과 붉은 해 ---------- */
+(function(){ try{
+  const M = new THREE.Group(); M.position.set(MUS.x, 0, MUS.z); scene.add(M);
+  const nb = (w,h,d,c,x,y,z,p) => box(w,h,d,c,x,y,z,p || M,true);
+  const ZC = Math.PI*2, pl = [], LAV = gm(0xff6a1a), LAV2 = gm(0xffb03a), glow = (p, x, y, z, col, s, op, k) => { const sp = asgGlow(p, x, y, z, col, s, s, op, 0); if(k) pl.push({s:sp, op, ph:Math.random()*6.28, k}); return sp; };
+  const okSpot = (x, z) => !(Math.abs(x) < 9 && z > 38) && Math.hypot(x, z + 8) > 12;
+  for(let i=0;i<24;i++) nb(rand(6,14), 0.04, rand(6,14), i%2 ? 0x1a0804 : 0x34120a, rand(-58,58), 0.12, rand(-58,58));
+  for(let i=0;i<46;i++){ const x = rand(-58,58), z = rand(-58,52); if(!okSpot(x, z)) continue; const c = nb(rand(3,9), 0.05, 0.3, i%3 ? LAV : LAV2, x, 0.14, z); c.rotation.y = rand(0,3.14); }
+  for(const [x,z,w,d] of [[-44,-40,16,12],[44,-38,14,12],[-46,18,12,16],[46,24,12,14]]){ nb(w + 2, 0.3, d + 2, 0x120604, x, 0.18, z); nb(w, 0.1, d, LAV, x, 0.3, z); nb(w*0.6, 0.12, d*0.6, LAV2, x, 0.34, z); glow(M, x, 4, z, 0xff7a2a, 22, 0.42, 0.9); }
+  for(let i=0, n=0;i<200 && n<16;i++){
+    const a = rand(0,ZC), R = rand(40,58), x = Math.cos(a)*R, z = Math.sin(a)*R; if(!okSpot(x, z) || Math.hypot(x + 44, z + 40) < 12 || Math.hypot(x - 44, z + 38) < 12) continue; n++; const h = rand(6,14), w = rand(1.6,3);
+    tilt(nb(w, h, w, i%2 ? 0x1e1210 : 0x2a1a16, x, h/2, z), rand(-0.1,0.1), rand(0,3), rand(-0.1,0.1)); for(let k=0;k<3;k++) nb(0.2, h*0.7, 0.06, LAV, x + (k - 1)*w*0.28, h*0.4, z + w*0.51);
+    circles.push({x:MUS.x + x, z:MUS.z + z, r:w*0.8});
+  }
+  for(let i=0, n=0;i<200 && n<10;i++){ const x = rand(-54,54), z = rand(-54,48); if(!okSpot(x, z)) continue; n++; const h = rand(4,7); nb(0.6, h, 0.6, 0x120a08, x, h/2, z); for(let k=0;k<3;k++) tilt(nb(0.3, rand(2,3.4), 0.3, 0x120a08, x + rand(-0.2,0.2), h*0.8, z + rand(-0.2,0.2)), rand(-0.9,0.9), rand(0,6), rand(-0.9,0.9)); circles.push({x:MUS.x + x, z:MUS.z + z, r:0.7}); }
+  keepAll(M);
+  const GY = new THREE.Group(); GY.userData.keep = true; GY.userData.noMerge = true; GY.position.set(MUS.x, 0, MUS.z); scene.add(GY); const gey = [];
+  for(const [x,z] of [[-30,-28],[34,-30],[-36,26],[38,30]]){ const q = new THREE.Group(); q.position.set(x, 0, z); GY.add(q); const cols = []; for(let k=0;k<3;k++){ const m = new THREE.Mesh(new THREE.BoxGeometry(1.4 - k*0.3, 5, 1.4 - k*0.3), new THREE.MeshBasicMaterial({color:[0xff5a1a,0xff9a2a,0xffd23f][k], transparent:true, opacity:0.55 - k*0.1, depthWrite:false, blending:THREE.AdditiveBlending})); m.position.y = 2.5; q.add(m); cols.push(m); } const st = box(2.6, 0.5, 2.6, 0x120a08, 0, 0.25, 0, q, true); gey.push({q, cols, ph:rand(0,6)}); glow(q, 0, 4.5, 0, 0xff7a2a, 9, 0.5, 1.6); }
+  keepAll(GY);
+  const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
+  skyStars(sky, 360, 2.0, 0.7, [[1,0.8,0.6],[1,0.9,0.8]]);
+  mkSkyGlow(sky, 0.3, 0.4, -0.85, [[420,0xff3a10,0.26,0,1],[200,0xff7a2a,0.4,0,1],[84,0x2a0a04,1,1,0],[130,0xffa050,0.5,0,1]], 360);
+  { const VM = [new THREE.MeshBasicMaterial({color:0x1a0a06, fog:false}), new THREE.MeshBasicMaterial({color:0x26100a, fog:false})], CM = new THREE.MeshBasicMaterial({color:0xff8a2a, fog:false});
+    for(let i=0;i<10;i++){ const a = i/10*ZC + rand(-0.2,0.2), R = rand(280,340), w = rand(90,150), h = rand(50,100), q = new THREE.Group(); q.position.set(Math.cos(a)*R, -16, Math.sin(a)*R); sky.add(q);
+      for(let k=0;k<4;k++) box(w*(1 - k*0.22), h*0.26, w*(1 - k*0.22), VM[(i+k)%2], 0, h*0.13 + k*h*0.25, 0, q, true); box(w*0.18, h*0.1, w*0.18, CM, 0, h*1.0, 0, q, true);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:0xff7a2a, transparent:true, opacity:0.55, depthWrite:false, fog:false, blending:THREE.AdditiveBlending})); sp.scale.set(w*1.1, w*1.1, 1); sp.position.set(0, h*1.05, 0); q.add(sp); } }
+  const emb = mkField({n:700, ox:MUS.x, oz:MUS.z, y0:0, y1:26, vy:3.4, size:0.34, color:0xff9a3a, opacity:0.9, tex:asgGlowTex, add:true, sway:0.7});
+  const ash = mkField({n:360, ox:MUS.x, oz:MUS.z, y0:0, y1:22, vy:-1.2, size:0.22, color:0x6a5048, opacity:0.7, tex:asgDiscTex, sway:0.6, wind:0.8});
+  let tt = 0;
+  decoTick.push(asgSafe(dt => {
+    const on = inAsg === 'mus' && !DG.active; sky.visible = emb.pt.visible = ash.pt.visible = GY.visible = on; if(!on) return;
+    tt += dt; sky.position.copy(camera.position); emb.step(dt, tt); ash.step(dt, tt);
+    for(const e of pl) e.s.material.opacity = e.op*(0.7 + 0.3*Math.sin(tt*e.k*2 + e.ph));
+    for(const g of gey){ const k = 0.55 + 0.45*Math.max(0, Math.sin(tt*0.9 + g.ph)); g.cols.forEach((c, i) => { c.scale.y = k*(1 + i*0.15) + 0.2; c.position.y = 2.5*c.scale.y; c.material.opacity = (0.55 - i*0.1)*(0.5 + 0.5*k); }); }
+  }));
+  setTimeout(() => { try{ mergeStatic(M); }catch(err){ console.warn('mus2-merge', err); } }, 1500);
+}catch(err){ console.warn('mus-deco2', err); } })();
+
+/* ---------- 툴루 광산: 등불 · 빛나는 광석 · 광석 수레 · 먼지 ---------- */
+(function(){ try{
+  const K = new THREE.Group(); K.position.set(MINE.x, 0, MINE.z); scene.add(K);
+  const nb = (w,h,d,c,x,y,z,p) => box(w,h,d,c,x,y,z,p || K,true);
+  const pl = [], GRN = gm(0x5dff8a), WD = 0x3a2a1a, glow = (p, x, y, z, col, s, op, k) => { const sp = asgGlow(p, x, y, z, col, s, s, op, 0); if(k) pl.push({s:sp, op, ph:Math.random()*6.28, k}); return sp; };
+  for(let z=54, i=0; z>=-30; z-=12, i++) for(const k of [-1,1]){ const x = k*11.4; nb(0.16, 1.6, 0.16, 0x1a1208, x, 6.1, z + 0.2); nb(0.8, 1, 0.8, 0x2a2018, x, 5, z + 0.2); nb(0.5, 0.7, 0.5, gm(0xffb040), x, 5, z + 0.2); glow(K, x, 5, z + 0.2, 0xffb050, 9, 0.6, 1.3 + (i%3)*0.3); }
+  for(let i=0;i<14;i++){ const k = i%2 ? 1 : -1, z = 58 - i*6.8, x = k*(13.2 + rand(0,0.6)), q = new THREE.Group(); q.position.set(x, 0, z); K.add(q);
+    for(let j=0;j<4;j++){ const h = rand(0.8,2.4); tilt(nb(rand(0.3,0.6), h, rand(0.3,0.6), GRN, rand(-0.6,0.6), h/2 + 0.3, rand(-0.8,0.8), q), rand(-0.3,0.3), rand(0,3), rand(-0.3,0.3)); }
+    glow(q, 0, 2.6, 0, 0x5dff8a, 5, 0.4, 1 + (i%3)*0.3); }
+  for(let i=0;i<18;i++){ const k = i%2 ? 1 : -1, x = k*rand(12.8,13.6), z = rand(-32,60); nb(0.4, 0.3, 0.4, 0x2a3a30, x, 0.2, z); nb(0.1, 0.5, 0.1, 0x20301e, x, 0.4, z); nb(0.6, 0.18, 0.6, gm(0x7fffd0), x, 0.75, z); }
+  { const q = new THREE.Group(); q.position.set(7.4, 0, 18); q.rotation.y = 0.1; K.add(q); nb(2.2, 0.2, 3.4, 0x2a2a30, 0, 0.9, 0, q); for(const s of [-1,1]){ nb(0.2, 1.2, 3.4, 0x34343c, s*1.1, 1.4, 0, q); nb(2.2, 1.2, 0.2, 0x34343c, 0, 1.4, s*1.7, q); } for(let j=0;j<10;j++) nb(rand(0.4,0.8), rand(0.4,0.8), rand(0.4,0.8), j%3 ? 0x2a4a38 : GRN, rand(-0.7,0.7), 2 + rand(0,0.4), rand(-1.2,1.2), q); for(const s of [-1,1]) for(const t of [-1,1]) nb(0.7, 0.7, 0.2, 0x1a1a20, s*1.1, 0.5, t*1.1, q); glow(q, 0, 3.2, 0, 0x5dff8a, 6, 0.5, 1.2); circles.push({x:MINE.x + 7.4, z:MINE.z + 18, r:1.9}); }
+  keepAll(K);
+  const dust = mkField({n:260, half:30, ox:MINE.x, oz:MINE.z, y0:0.3, y1:9, vy:0.15, size:0.14, color:0xb8ffd0, opacity:0.55, tex:asgDiscTex, sway:0.35});
+  const mists = []; for(let i=0;i<10;i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:0x3aa070, transparent:true, opacity:0.14, depthWrite:false})); sp.scale.set(rand(14,22), rand(4,7), 1); K.add(sp); mists.push({sp, z:rand(-60,60), y:rand(1.5,4)}); }
+  let tt = 0;
+  decoTick.push(asgSafe(dt => {
+    const on = !!inMine && !DG.active; dust.pt.visible = on; for(const m of mists) m.sp.visible = on; if(!on) return;
+    tt += dt; dust.step(dt, tt);
+    for(const e of pl) e.s.material.opacity = e.op*(0.75 + 0.25*Math.sin(tt*e.k*2 + e.ph));
+    for(const m of mists){ m.sp.position.set(Math.sin(tt*0.2 + m.z)*7, m.y, m.z + Math.sin(tt*0.15 + m.z)*3); }
+  }));
+  setTimeout(() => { try{ mergeStatic(K); }catch(err){ console.warn('mine2-merge', err); } }, 1500);
+}catch(err){ console.warn('mine-deco2', err); } })();
+
+/* ---------- 카르코사: 검은 쌍둥이 태양 · 떠도는 가면 · 노란 표식 · 노란 안개 ---------- */
+(function(){ try{
+  const C = new THREE.Group(); C.position.set(CAR.x, 0, CAR.z); scene.add(C);
+  const nb = (w,h,d,c,x,y,z,p) => box(w,h,d,c,x,y,z,p || C,true);
+  const ZC = Math.PI*2, pl = [], glow = (p, x, y, z, col, s, op, k) => { const sp = asgGlow(p, x, y, z, col, s, s, op, 0); if(k) pl.push({s:sp, op, ph:Math.random()*6.28, k}); return sp; };
+  for(let i=0;i<7;i++) for(const k of [-1,1]) glow(C, k*7, 6, 40 - i*12, 0xffd23f, 9, 0.5, 1.2 + (i%3)*0.25);
+  for(let i=0;i<20;i++){ const c = nb(rand(5,12), 0.04, rand(5,12), i%2 ? 0x1c1608 : 0x2a200c, rand(-58,58), 0.22, rand(-58,58)); }
+  keepAll(C);
+  const FL = new THREE.Group(); FL.userData.keep = true; FL.userData.noMerge = true; FL.position.set(CAR.x, 0, CAR.z); scene.add(FL); const masks = [];
+  for(let i=0;i<9;i++){ const q = new THREE.Group(); box(1, 1.3, 0.14, 0xf0ecd8, 0, 0, 0, q, true); for(const e of [-1,1]) box(0.2, 0.1, 0.06, 0x0e0c08, e*0.22, 0.2, 0.09, q, true); box(0.4, 0.06, 0.06, 0x0e0c08, 0, -0.25, 0.09, q, true); box(1.1, 3.4, 0.06, i%2 ? 0xd8b830 : 0xb8901f, 0, -2.3, -0.1, q, true); FL.add(q); masks.push({q, a:i/9*ZC, r:rand(18,52), y:rand(5,12), sp:rand(0.05,0.12)*(i%2 ? 1 : -1), ph:rand(0,6)}); }
+  const SIGN = new THREE.Group(); SIGN.position.set(0, 14, -50); FL.add(SIGN);
+  for(let k=0;k<3;k++){ const a = k/3*ZC; const seg = box(0.7, 7, 0.5, 0xffd23f, 0, 0, 0, SIGN, true); seg.position.set(Math.sin(a)*1.9, Math.cos(a)*1.9, 0); seg.rotation.z = -a; seg.material = gm(0xffd23f); }
+  box(1.5, 1.5, 0.5, 0xfff0a0, 0, 0, 0, SIGN, true); glow(SIGN, 0, 0, -1, 0xffd23f, 16, 0.5, 0.8);
+  keepAll(FL);
+  const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
+  skyStars(sky, 520, 2.0, 0.8, [[1,0.9,0.5],[1,0.85,0.4],[0.9,0.9,0.7]]);
+  mkSkyGlow(sky, -0.5, 0.42, -0.75, [[420,0xffc830,0.22,0,1],[190,0xffd23f,0.5,0,1],[78,0x050402,1,1,0]], 370);
+  mkSkyGlow(sky, 0.35, 0.3, -0.88, [[300,0xffc830,0.18,0,1],[130,0xffd23f,0.42,0,1],[54,0x050402,1,1,0]], 370);
+  const cl = []; for(let i=0;i<16;i++){ const a = rand(0,ZC), e = rand(0.05,0.4), r = 340; const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:i%2 ? 0xc8a830 : 0x8a7420, transparent:true, opacity:rand(0.12,0.2), depthWrite:false, fog:false})); sp.position.set(Math.cos(a)*Math.cos(e)*r, Math.sin(e)*r, Math.sin(a)*Math.cos(e)*r); sp.scale.set(rand(160,280), rand(40,80), 1); sky.add(sp); }
+  const mists = []; for(let i=0;i<12;i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:0xb89a28, transparent:true, opacity:0.16, depthWrite:false})); sp.scale.set(rand(20,36), rand(6,10), 1); C.add(sp); mists.push({sp, x:rand(-60,60), z:rand(-60,60), y:rand(2,6), v:rand(0.4,1.2)}); }
+  const dust = mkField({n:380, ox:CAR.x, oz:CAR.z, y0:0.3, y1:14, vy:0.5, size:0.22, color:0xffd23f, opacity:0.75, tex:asgGlowTex, add:true, sway:0.5});
+  let tt = 0;
+  decoTick.push(asgSafe(dt => {
+    const on = !!inCarc && !DG.active; sky.visible = dust.pt.visible = FL.visible = on; for(const m of mists) m.sp.visible = on; if(!on) return;
+    tt += dt; sky.position.copy(camera.position); dust.step(dt, tt);
+    for(const e of pl) e.s.material.opacity = e.op*(0.7 + 0.3*Math.sin(tt*e.k*2 + e.ph));
+    for(const m of masks){ const a = m.a + tt*m.sp; m.q.position.set(Math.cos(a)*m.r, m.y + Math.sin(tt*0.7 + m.ph)*0.7, Math.sin(a)*m.r); m.q.rotation.y = -a + Math.PI/2 + Math.sin(tt*0.5 + m.ph)*0.3; }
+    SIGN.rotation.z = tt*0.3; SIGN.position.y = 14 + Math.sin(tt*0.6)*1.2;
+    for(const m of mists){ m.x += m.v*dt; if(m.x > 62) m.x = -62; m.sp.position.set(m.x, m.y, m.z); }
+  }));
+  setTimeout(() => { try{ mergeStatic(C); }catch(err){ console.warn('carc2-merge', err); } }, 1500);
+}catch(err){ console.warn('carc-deco2', err); } })();
+
+/* ---------- 올림포스: 황금 반짝임 · 하늘의 구름 · 무지개 · 독수리 ---------- */
+(function(){ try{
+  const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
+  const cm = new THREE.MeshBasicMaterial({color:0xffffff, fog:false, transparent:true, opacity:0.95}), cm2 = new THREE.MeshBasicMaterial({color:0xfff0dc, fog:false, transparent:true, opacity:0.9});
+  for(let i=0;i<18;i++){ const q = new THREE.Group(), a = rand(0,Math.PI*2), r = rand(200,320); q.position.set(Math.cos(a)*r, rand(-60,10), Math.sin(a)*r); q.rotation.y = -a + Math.PI/2; sky.add(q);
+    for(let k=0, n=4 + (i%3); k<n; k++){ const m = new THREE.Mesh(new THREE.BoxGeometry(rand(26,46), rand(9,15), rand(18,28)), i%2 ? cm : cm2); m.position.set((k - n/2)*24, rand(-2,5) + (k%2)*4, rand(-5,5)); q.add(m); } }
+  { const RC = [0xff5a5a,0xff9a3a,0xffe05a,0x6ae070,0x4ab8ff,0x6a6aff,0xb06aff], R0 = 300;
+    RC.forEach((c, bi) => { const m = new THREE.MeshBasicMaterial({color:c, fog:false, transparent:true, opacity:0.55, side:THREE.DoubleSide}); const arc = new THREE.Mesh(new THREE.RingGeometry(R0 + bi*5, R0 + bi*5 + 5, 56, 1, 0, Math.PI), m); arc.position.set(120, -60, -300); arc.rotation.y = -0.4; sky.add(arc); }); }
+  const birds = new THREE.Group(); birds.userData.keep = true; birds.userData.noMerge = true; birds.visible = false; scene.add(birds); const bl = [];
+  for(let i=0;i<5;i++){ const b = asgBird(0xf4f0e0, 2.4, 0xc8a850); birds.add(b.g); bl.push({b, r:rand(40,90), sp:rand(0.08,0.16)*(i%2 ? 1 : -1), y:rand(40,70), ph:rand(0,6.28)}); }
+  const spark = mkField({n:320, half:40, ox:OLY.x, oz:OLY.z, y0:0.5, y1:16, vy:0.4, size:0.3, color:0xffe08a, opacity:0.85, tex:asgGlowTex, add:true, sway:0.5});
+  let tt = 0;
+  decoTick.push(asgSafe(dt => {
+    const on = !!inOly && !DG.active; sky.visible = birds.visible = spark.pt.visible = on; if(!on) return;
+    tt += dt; sky.position.copy(camera.position); spark.step(dt, tt);
+    for(const o of bl){ const a = tt*o.sp + o.ph; o.b.g.position.set(P.x + Math.cos(a)*o.r, o.y + Math.sin(tt*0.7 + o.ph)*2, P.z + Math.sin(a)*o.r); o.b.g.rotation.y = -a + (o.sp > 0 ? 0 : Math.PI); const w = Math.sin(tt*4 + o.ph)*0.6; o.b.wl.rotation.z = w; o.b.wr.rotation.z = -w; }
+  }));
+}catch(err){ console.warn('oly-deco2', err); } })();
+
 /* ============ 별의 무덤 분위기·맵 꾸미기: 성운과 별무리, 꺼져 가는 붉은 별, 고리 행성, 별똥별, 운석 구덩이, 별 묘비 길, 보스 구덩이의 빛기둥 ============ */
 (function(){ try{
   const T = new THREE.Group(); T.position.set(TOMB.x, 0, TOMB.z); scene.add(T);
