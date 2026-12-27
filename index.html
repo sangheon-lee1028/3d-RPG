@@ -11784,7 +11784,7 @@ const oldCount = () => OLD_IDS.filter(id => P.qd[oldQuest(id)]).length;
 const cthTentacles = [];
 function cthEnv(){
   scene.background.setHex(0x0a1c18); scene.fog.color.setHex(0x0f2a26); scene.fog.near = 40; scene.fog.far = 300;
-  hemi.color.setHex(0x6aa89a); hemi.groundColor.setHex(0x061008); hemi.intensity = 0.7; sun.color.setHex(0x8ac8b0);
+  hemi.color.setHex(0x7ab8aa); hemi.groundColor.setHex(0x0a1c14); hemi.intensity = 0.86; sun.color.setHex(0x8ac8b0);
 }
 function cthTick(dt){
   carcGate.visible = P.cthWin;
@@ -15390,14 +15390,14 @@ QUESTS.push(
   let tt = 0, nextBolt = rand(4,9), flash = 0;
   decoTick.push(asgSafe(dt => {
     const v = on(); sea.visible = TW.visible = SH.visible = sky.visible = spores.visible = v;
-    if(!v){ if(flash > 0){ flash = 0; hemi.intensity = 0.7; } return; }
+    if(!v){ if(flash > 0){ flash = 0; hemi.intensity = 0.86; } return; }
     tt += dt; sky.position.copy(camera.position); sea.material.uniforms.uT.value = tt;
     for(const e of cg) e.s.material.opacity = e.op*(0.7 + 0.3*Math.sin(tt*e.k*2 + e.ph));
     for(const t of tents) for(let i=0;i<t.segs.length;i++){ const s = t.segs[i]; s.rotation.z = Math.sin(tt*0.55 + t.ph + i*0.4)*t.amp; s.rotation.x = Math.cos(tt*0.4 + t.ph*1.3 + i*0.35)*t.amp*0.8; }
     for(const s of shards){ s.q.position.y = s.y + Math.sin(tt*0.5 + s.ph)*2.2; s.q.rotation.y += s.sp*dt; }
     nextBolt -= dt;
     if(nextBolt <= 0){ nextBolt = rand(6,14); flash = 0.55; const a = rand(0,ZC); bolt.position.set(Math.cos(a)*250, 0, Math.sin(a)*250); bolt.rotation.y = -a + Math.PI/2; bolt.visible = true; }
-    if(flash > 0){ flash -= dt; const k = Math.max(0, flash/0.55); hemi.intensity = 0.7 + (Math.sin(flash*50) > -0.2 ? 0.9*k : 0.2*k); if(flash <= 0){ hemi.intensity = 0.7; bolt.visible = false; } }
+    if(flash > 0){ flash -= dt; const k = Math.max(0, flash/0.55); hemi.intensity = 0.86 + (Math.sin(flash*50) > -0.2 ? 0.8*k : 0.2*k); if(flash <= 0){ hemi.intensity = 0.86; bolt.visible = false; } }
     const a = sG.attributes.position.array;
     for(let i=0;i<NS;i++){
       let x = a[i*3] + Math.sin(tt*0.7 + i)*0.5*dt, y = a[i*3+1] + sV[i]*dt, z = a[i*3+2] + Math.cos(tt*0.6 + i*1.3)*0.5*dt;
@@ -15409,6 +15409,26 @@ QUESTS.push(
   setTimeout(() => { try{ mergeStatic(R); }catch(err){ console.warn('cth-merge', err); } }, 1500);
 }catch(err){ console.warn('cth-deco', err); } })();
 
+/* ===== 지역 꾸미기 공통 도우미: 하늘의 별무리, 별똥별 ===== */
+function skyStars(sky, N, size, opacity, tints){   // tints: [[r,g,b], ...] 별마다 돌려 가며 색을 입혀요
+  const p = new Float32Array(N*3), c = new Float32Array(N*3);
+  for(let i=0;i<N;i++){ const a = rand(0,Math.PI*2), e = Math.asin(rand(0.02,1)), r = 420; p[i*3] = Math.cos(a)*Math.cos(e)*r; p[i*3+1] = Math.sin(e)*r; p[i*3+2] = Math.sin(a)*Math.cos(e)*r; const k = tints[i % tints.length], b = rand(0.5,1); c[i*3] = k[0]*b; c[i*3+1] = k[1]*b; c[i*3+2] = k[2]*b; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const st = new THREE.Points(g, new THREE.PointsMaterial({size, sizeAttenuation:false, vertexColors:true, transparent:true, opacity, depthWrite:false, fog:false})); st.frustumCulled = false; sky.add(st); return st;
+}
+function makeStreaks(sky, color){
+  const list = [];
+  for(let i=0;i<2;i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(58, 0.85), new THREE.MeshBasicMaterial({color, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, fog:false, side:THREE.DoubleSide})); m.visible = false; sky.add(m); list.push({m, t:-rand(1,6), on:false, dir:new THREE.Vector3()}); }
+  return list;
+}
+function tickStreaks(list, dt){
+  for(const s of list){
+    s.t += dt; if(s.t < 0){ s.m.visible = false; continue; }
+    if(!s.on){ s.on = true; const az = rand(0,Math.PI*2), el = rand(0.35,0.85); s.m.position.set(Math.cos(az)*Math.cos(el)*330, Math.sin(el)*330, Math.sin(az)*Math.cos(el)*330); s.m.lookAt(camera.position); s.m.rotateZ(rand(-0.5,-0.15)); s.dir.set(1,0,0).applyQuaternion(s.m.quaternion); s.m.visible = true; }
+    s.m.position.addScaledVector(s.dir, 320*dt); s.m.material.opacity = Math.sin(Math.min(1, s.t/0.9)*Math.PI)*0.9;
+    if(s.t > 0.9){ s.on = false; s.m.visible = false; s.t = -rand(3,8); }
+  }
+}
 /* ============ 별의 무덤 분위기·맵 꾸미기: 성운과 별무리, 꺼져 가는 붉은 별, 고리 행성, 별똥별, 운석 구덩이, 별 묘비 길, 보스 구덩이의 빛기둥 ============ */
 (function(){ try{
   const T = new THREE.Group(); T.position.set(TOMB.x, 0, TOMB.z); scene.add(T);
@@ -15449,10 +15469,7 @@ QUESTS.push(
 
   /* ---------- 하늘: 성운 · 별무리 · 꺼져 가는 붉은 별 · 고리 행성 · 별똥별 ---------- */
   const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
-  { const N = 1000, p = new Float32Array(N*3), c = new Float32Array(N*3), cols = [[1,1,1],[1,0.9,0.7],[0.7,0.8,1],[1,0.75,0.5]];
-    for(let i=0;i<N;i++){ const a = rand(0,ZC), e = Math.asin(rand(0.02,1)), r = 420; p[i*3] = Math.cos(a)*Math.cos(e)*r; p[i*3+1] = Math.sin(e)*r; p[i*3+2] = Math.sin(a)*Math.cos(e)*r; const k = cols[i%4], b = rand(0.5,1); c[i*3] = k[0]*b; c[i*3+1] = k[1]*b; c[i*3+2] = k[2]*b; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-    const st = new THREE.Points(g, new THREE.PointsMaterial({size:2.2, sizeAttenuation:false, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false, fog:false})); st.frustumCulled = false; sky.add(st); }
+  skyStars(sky, 1000, 2.2, 0.95, [[1,1,1],[1,0.9,0.7],[0.7,0.8,1],[1,0.75,0.5]]);
   for(let i=0;i<12;i++){ const a = rand(0,ZC), e = rand(0.08,0.85), r = 350, s = rand(240,430), sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:[0x7a3aff,0xff5a9a,0x3a6aff,0xffb04a,0x5a2aaa][i%5], transparent:true, opacity:rand(0.1,0.2), depthWrite:false, fog:false, blending:THREE.AdditiveBlending})); sp.position.set(Math.cos(a)*Math.cos(e)*r, Math.sin(e)*r, Math.sin(a)*Math.cos(e)*r); sp.scale.set(s, s*rand(0.5,0.9), 1); sky.add(sp); }
   const dying = new THREE.Group(); { const dx = 0.45, dy = 0.3, dz = -0.84, l = Math.hypot(dx,dy,dz); dying.position.set(dx/l*370, dy/l*370, dz/l*370); dying.rotation.y = Math.atan2(-dx, -dz); sky.add(dying); }
   const dyS = []; for(const [sz, c, o, tex, add] of [[460,0xff5a2a,0.2,asgGlowTex,1],[270,0xff8a3a,0.34,asgGlowTex,1],[130,0xffb060,0.55,asgGlowTex,1],[64,0xffd8a0,1,asgDiscTex,0]]){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color:c, transparent:true, opacity:o, depthWrite:false, fog:false, blending:add ? THREE.AdditiveBlending : THREE.NormalBlending})); sp.scale.set(sz, sz, 1); dying.add(sp); dyS.push({sp, sz, o}); }
@@ -15460,7 +15477,7 @@ QUESTS.push(
     const mk = (sz, c, o, tex, add, x, y, z) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color:c, transparent:true, opacity:o, depthWrite:false, fog:false, blending:add ? THREE.AdditiveBlending : THREE.NormalBlending})); sp.position.set(x, y, z); sp.scale.set(sz, sz, 1); pl.add(sp); };
     mk(220, 0x6a4aff, 0.16, asgGlowTex, 1, 0, 0, -0.5); mk(96, 0x3e3070, 1, asgDiscTex, 0, 0, 0, 0); mk(74, 0x5a4a92, 1, asgDiscTex, 0, -9, 8, 0.3); mk(34, 0x8a78c0, 0.8, asgDiscTex, 0, -22, 20, 0.6);
     const ring = new THREE.Mesh(new THREE.RingGeometry(70, 118, 48), new THREE.MeshBasicMaterial({color:0xb89a7a, side:THREE.DoubleSide, transparent:true, opacity:0.38, depthWrite:false, fog:false})); ring.rotation.set(1.25, 0.2, 0.3); pl.add(ring); }
-  const streaks = []; for(let i=0;i<2;i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(60, 0.9), new THREE.MeshBasicMaterial({color:0xfff0c0, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, fog:false, side:THREE.DoubleSide})); m.visible = false; sky.add(m); streaks.push({m, t:-rand(1,5), dir:new THREE.Vector3()}); }
+  const streaks = makeStreaks(sky, 0xfff0c0);
 
   /* ---------- 황금 별먼지 ---------- */
   const NS = 460, sP = new Float32Array(NS*3), sV = new Float32Array(NS);
@@ -15476,13 +15493,7 @@ QUESTS.push(
     col.material.opacity = 0.08 + 0.05*Math.sin(tt*1.3);
     for(const d of dyS){ const k = 1 + Math.sin(tt*0.9)*0.05; d.sp.scale.set(d.sz*k, d.sz*k, 1); }
     for(const f of frags){ const a = f.a + tt*f.sp; f.q.position.set(Math.cos(a)*f.r, f.y + Math.sin(tt*0.8 + f.ph)*1.2, Math.sin(a)*f.r); f.q.rotation.y += dt*0.6; f.q.rotation.x += dt*0.3; }
-    for(const s of streaks){
-      s.t += dt;
-      if(s.t < 0){ s.m.visible = false; continue; }
-      if(!s.on){ s.on = true; const az = rand(0,ZC), el = rand(0.35,0.85); s.m.position.set(Math.cos(az)*Math.cos(el)*330, Math.sin(el)*330, Math.sin(az)*Math.cos(el)*330); s.m.lookAt(camera.position); s.m.rotateZ(rand(-0.5,-0.15)); s.dir.set(1,0,0).applyQuaternion(s.m.quaternion); s.m.visible = true; }
-      s.m.position.addScaledVector(s.dir, 320*dt); s.m.material.opacity = Math.sin(Math.min(1, s.t/0.9)*Math.PI)*0.9;
-      if(s.t > 0.9){ s.on = false; s.m.visible = false; s.t = -rand(3,8); }
-    }
+    tickStreaks(streaks, dt);
     const a = sG.attributes.position.array;
     for(let i=0;i<NS;i++){
       let x = a[i*3] + Math.sin(tt*0.6 + i)*0.4*dt, y = a[i*3+1] + sV[i]*dt, z = a[i*3+2] + Math.cos(tt*0.5 + i*1.3)*0.4*dt;
@@ -15925,14 +15936,14 @@ const DUAT_BLD = [];   // 미니맵에 그릴 건물 [x, z, w, d, 색]
 const duatFolk = [];
 const duatG = (() => {
   const g = new THREE.Group(); g.position.set(DUAT.x, 0, DUAT.z); scene.add(g);
-  const SAND = 0xc4a060, SAND2 = 0xb08a4c, STONE = 0xd8bc86, STONE2 = 0xbfa06a, MUD = 0xc89a64, MUD2 = 0xb8875a, AU = 0xffc93c, GAU = gm(0xffd23f), LAPIS = 0x2a4ab0, TURQ = 0x2ac8b8, RED = 0xc8402a, WATER = 0x2a8ac8;
+  const SAND = 0xb08f54, SAND2 = 0x9c7c44, STONE = 0xc4aa78, STONE2 = 0xad9260, MUD = 0xc89a64, MUD2 = 0xb8875a, AU = 0xffc93c, GAU = gm(0xffd23f), LAPIS = 0x2a4ab0, TURQ = 0x2ac8b8, RED = 0xc8402a, WATER = 0x2a8ac8;
   const col = (x, z, w, d) => addBoxCol(DUAT.x + x, DUAT.z + z, w, d);
   const ring = (x, z, r) => circles.push({x:DUAT.x + x, z:DUAT.z + z, r});
   // 바닥: 모래 언덕과 마을 길
   box(520,1,520,SAND,0,-0.5,0,g,true);
-  for(let i=0;i<40;i++){ const x = rand(-240,240), z = rand(-240,240); if(Math.abs(x) < 110 && Math.abs(z) < 120) continue; box(rand(10,30),rand(0.5,2.5),rand(8,24),i%2 ? SAND2 : 0xeccf90,x,0,z,g,true); }
-  box(12,0.06,190,0xd8bc88,0,0.03,10,g,true);
-  box(150,0.06,10,0xd8bc88,-10,0.03,0,g,true);
+  for(let i=0;i<40;i++){ const x = rand(-240,240), z = rand(-240,240); if(Math.abs(x) < 110 && Math.abs(z) < 120) continue; box(rand(10,30),rand(0.5,2.5),rand(8,24),i%2 ? SAND2 : 0xd0b478,x,0,z,g,true); }
+  box(12,0.06,190,0xb89c68,0,0.03,10,g,true);
+  box(150,0.06,10,0xb89c68,-10,0.03,0,g,true);
   // 광장: 사암 타일
   for(let i=0;i<9;i++) for(let j=0;j<9;j++) box(4.3,0.08,4.3,(i + j)%2 ? STONE : STONE2,-17.2 + i*4.3,0.05,-17.2 + j*4.3,g,true);
   for(let i=0;i<36;i++){ const a = i/36*Math.PI*2; box(1.4,0.1,0.5,i%2 ? LAPIS : AU,Math.cos(a)*19.5,0.1,Math.sin(a)*19.5,g,true).rotation.y = -a; }
@@ -16224,6 +16235,30 @@ QUESTS.push(
   }));
   setTimeout(() => { try{ mergeStatic(D); }catch(err){ console.warn('duat-merge', err); } }, 1500);
 }catch(err){ console.warn('duat-deco', err); } })();
+
+/* ============ 두아트 마을: 가만히 있는 상자를 합쳐 그리기 횟수를 줄여요 (아스가르드와 같은 방식: 움직임을 직접 재서 움직이는 것은 빼요) ============ */
+(function(){ try{
+  let ph = 0, fr = 0, objs = null, snaps = [];
+  const snap = () => { const a = new Float32Array(objs.length*16); objs.forEach((o, i) => a.set(o.matrix.elements, i*16)); return a; };
+  decoTick.push(asgSafe(dt => {
+    if(ph >= 3) return;
+    if(!inDuat || traveling || DG.active){ ph = 0; fr = 0; objs = null; snaps = []; return; }
+    fr++;
+    if(ph === 0){
+      if(fr < 120) return;
+      objs = []; duatG.traverse(o => objs.push(o)); snaps = [snap()]; ph = 1; fr = 0; return;
+    }
+    if(ph === 1 && fr >= 25){ snaps.push(snap()); ph = 2; fr = 0; return; }
+    if(ph === 2 && fr >= 40){
+      snaps.push(snap()); ph = 3;
+      const [a, b, c] = snaps, skip = new Set();
+      for(let i=0;i<objs.length;i++) for(let k=0;k<16;k++){ const j = i*16 + k; if(Math.abs(a[j] - b[j]) > 1e-5 || Math.abs(b[j] - c[j]) > 1e-5){ skip.add(objs[i]); break; } }
+      for(const f of duatFolk) if(f.parts && f.parts.g) skip.add(f.parts.g);
+      const n = mergeStatic(duatG, Array.from(skip), 100);
+      window.__duatMerge = {moved:skip.size, merged:n}; objs = null; snaps = [];
+    }
+  }));
+}catch(err){ console.warn('duat-snapmerge', err); } })();
 
 
 
@@ -16961,10 +16996,7 @@ function osiTick(dt){
 
   /* ---------- 하늘: 달 · 은하수 · 별 · 먼 피라미드 · 별똥별 ---------- */
   const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
-  { const N = 1100, p = new Float32Array(N*3), c = new Float32Array(N*3);
-    for(let i=0;i<N;i++){ const a = rand(0,ZC), e = Math.asin(rand(0.02,1)), r = 420; p[i*3] = Math.cos(a)*Math.cos(e)*r; p[i*3+1] = Math.sin(e)*r; p[i*3+2] = Math.sin(a)*Math.cos(e)*r; const b = rand(0.55,1), w = i%4 === 0; c[i*3] = b; c[i*3+1] = w ? b*0.85 : b; c[i*3+2] = w ? b*0.6 : b; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-    const st = new THREE.Points(g, new THREE.PointsMaterial({size:2.4, sizeAttenuation:false, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false, fog:false})); st.frustumCulled = false; sky.add(st); }
+  skyStars(sky, 1100, 2.4, 0.95, [[1,1,1],[1,1,1],[1,1,1],[1,0.85,0.6]]);
   for(let i=0;i<22;i++){ const t = i/21, a = 0.9 + t*2.4, e = 0.15 + Math.sin(t*3.14)*0.7, r = 360, s = rand(120,220), sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:[0x5a6aff,0x8a5aff,0x4ab0ff,0xffc8a0][i%4], transparent:true, opacity:rand(0.1,0.18), depthWrite:false, fog:false, blending:THREE.AdditiveBlending})); sp.position.set(Math.cos(a)*Math.cos(e)*r, Math.sin(e)*r, Math.sin(a)*Math.cos(e)*r - 40); sp.scale.set(s, s*0.7, 1); sky.add(sp); }
   { const dx = 0.4, dy = 0.42, dz = -0.8, l = Math.hypot(dx,dy,dz), mo = new THREE.Group(); mo.position.set(dx/l*370, dy/l*370, dz/l*370); sky.add(mo);
     for(const [sz, c, o, tex, add] of [[320,0x6a88ff,0.2,asgGlowTex,1],[150,0xb8ccff,0.45,asgGlowTex,1],[56,0xf4f6ff,1,asgDiscTex,0]]){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color:c, transparent:true, opacity:o, depthWrite:false, fog:false, blending:add ? THREE.AdditiveBlending : THREE.NormalBlending})); sp.scale.set(sz, sz, 1); mo.add(sp); }
@@ -16972,7 +17004,7 @@ function osiTick(dt){
   { const PM = [new THREE.MeshBasicMaterial({color:0x10163a, fog:false}), new THREE.MeshBasicMaterial({color:0x161d48, fog:false})];
     for(let i=0;i<9;i++){ const a = rand(2.2,4.0), R = rand(300,360), s = rand(40,90), q = new THREE.Group(); q.position.set(Math.cos(a)*R, 0, Math.sin(a)*R); sky.add(q);
       for(let k=0;k<6;k++) box(s*(1 - k*0.16), s*0.16, s*(1 - k*0.16), PM[(i+k)%2], 0, -6 + s*0.16*(k + 0.5), 0, q, true); q.rotation.y = rand(0,3); } }
-  const streaks = []; for(let i=0;i<2;i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(55, 0.8), new THREE.MeshBasicMaterial({color:0xe8f0ff, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, fog:false, side:THREE.DoubleSide})); m.visible = false; sky.add(m); streaks.push({m, t:-rand(1,6), on:false, dir:new THREE.Vector3()}); }
+  const streaks = makeStreaks(sky, 0xe8f0ff);
 
   /* ---------- 영혼불 ---------- */
   const NW = 300, wP = new Float32Array(NW*3), wV = new Float32Array(NW);
@@ -16986,12 +17018,7 @@ function osiTick(dt){
     tt += dt; sky.position.copy(camera.position);
     for(const e of og) e.s.material.opacity = e.op*(0.75 + 0.25*Math.sin(tt*e.k*2 + e.ph));
     for(const q of torches){ const k = 1 + Math.sin(tt*9 + q.ph)*0.18; q.f.scale.set(k, 1.1/k, k); }
-    for(const s of streaks){
-      s.t += dt; if(s.t < 0){ s.m.visible = false; continue; }
-      if(!s.on){ s.on = true; const az = rand(0,ZC), el = rand(0.35,0.85); s.m.position.set(Math.cos(az)*Math.cos(el)*330, Math.sin(el)*330, Math.sin(az)*Math.cos(el)*330); s.m.lookAt(camera.position); s.m.rotateZ(rand(-0.5,-0.15)); s.dir.set(1,0,0).applyQuaternion(s.m.quaternion); s.m.visible = true; }
-      s.m.position.addScaledVector(s.dir, 320*dt); s.m.material.opacity = Math.sin(Math.min(1, s.t/0.9)*Math.PI)*0.9;
-      if(s.t > 0.9){ s.on = false; s.m.visible = false; s.t = -rand(3,8); }
-    }
+    tickStreaks(streaks, dt);
     const a = wG.attributes.position.array;
     for(let i=0;i<NW;i++){ let x = a[i*3] + Math.sin(tt*0.6 + i)*0.5*dt, y = a[i*3+1] + wV[i]*0.5*dt, z = a[i*3+2] + Math.cos(tt*0.5 + i*1.3)*0.5*dt;
       if(y > 8) y -= 8; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90; a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z; }
