@@ -17553,7 +17553,7 @@ QUESTS.push(
 // ── 가만히 서 있는 상자들을 색깔별로 하나로 합쳐요 (그리기 횟수가 확 줄어 렉이 줄어요) ──
 var olyScapeG, olySacredG, seonG;
 var mergedOnce = false;
-function mergeStatic(root, extraSkip){
+function mergeStatic(root, extraSkip, cell){
   if(!root || root.userData.merged) return 0;
   root.userData.merged = true;
   const skip = new Set(extraSkip || []);
@@ -17568,12 +17568,13 @@ function mergeStatic(root, extraSkip){
   root.traverse(o => {
     if(!o.isMesh || !o.visible || o.userData.merged) return;
     const mt = o.material; if(o.geometry.type !== 'BoxGeometry' || Array.isArray(mt) || mt.transparent || mt.map || o.userData.noMerge) return;
-    for(let p = o; p && p !== root; p = p.parent) if(skip.has(p) || p.userData.noMerge) return;
-    const key = mt.uuid + (o.castShadow ? 'c' : '') + (o.receiveShadow ? 'r' : '') + (o.userData.keep ? 'k' : '');
+    for(let p = o; p && p !== root; p = p.parent) if(skip.has(p) || p.userData.noMerge || !p.visible) return;
+    const mtx = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    const key = mt.uuid + (o.castShadow ? 'c' : '') + (o.receiveShadow ? 'r' : '') + (o.userData.keep ? 'k' : '') + (cell ? '|' + Math.floor(mtx.elements[12]/cell) + ',' + Math.floor(mtx.elements[14]/cell) : '');
     let bk = buckets.get(key);
     if(bk && bk.n > 60000){ flush(bk); buckets.delete(key); bk = null; }
     if(!bk) buckets.set(key, bk = {mt, cast:o.castShadow, recv:o.receiveShadow, keep:!!o.userData.keep, pos:[], nor:[], col:[], idx:[], n:0});
-    const g = o.geometry, mtx = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), nm = new THREE.Matrix3().getNormalMatrix(mtx), pa = g.attributes.position, na = g.attributes.normal, ca = g.attributes.color, v = new THREE.Vector3();
+    const g = o.geometry, nm = new THREE.Matrix3().getNormalMatrix(mtx), pa = g.attributes.position, na = g.attributes.normal, ca = g.attributes.color, v = new THREE.Vector3();
     for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa, i).applyMatrix4(mtx); bk.pos.push(v.x, v.y, v.z); v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); bk.nor.push(v.x, v.y, v.z); if(ca) bk.col.push(ca.getX(i), ca.getY(i), ca.getZ(i)); else bk.col.push(1, 1, 1); }
     const ia = g.index.array; for(let i=0;i<ia.length;i++) bk.idx.push(ia[i] + bk.n); bk.n += pa.count;
     rm.push(o);
@@ -17839,6 +17840,41 @@ function seonSkip(){ return seonNpcs.map(o => o.g).concat(seonPeachG || [], seon
     const B = SEON_BOSS.indra; talkers.push({when:() => isSeon() && !DG.active, name:B.name, pos:W(0, -88), range:7, get hint(){ return `F를 눌러 제석천에게 도전하기 ⚡${seonDone('indra') ? ' (재도전)' : ''}`; }, talk:() => seonChallenge('indra')}); }
   keepAll(g);
 })();
+
+/* ============ 아스가르드 도시: 가만히 있는 상자를 구역별로 합쳐 그리기 횟수를 줄여요 (움직임을 직접 재서 움직이는 것은 빼요) ============ */
+(function(){ try{
+  let ph = 0, fr = 0, objs = null, roots = null, snaps = [];
+  const snap = () => { const a = new Float32Array(objs.length*16); objs.forEach((o, i) => a.set(o.matrix.elements, i*16)); return a; };
+  decoTick.push(asgSafe(dt => {
+    if(ph >= 3) return;
+    if(inAsg !== 'city' || traveling || DG.active || ragOn()){ ph = 0; fr = 0; objs = null; snaps = []; return; }
+    fr++;
+    if(ph === 0){
+      if(fr < 150) return;
+      roots = []; objs = [];
+      for(const c of scene.children){
+        if(!c.isGroup || c.userData.merged || c.userData.noMerge || !c.visible || Math.hypot(c.position.x - ASG.x, c.position.z - ASG.z) > 130) continue;
+        let n = 0; const list = [c];
+        const walk = o => { for(const k of o.children){ list.push(k); if(k.isMesh && k.geometry.type === 'BoxGeometry' && !k.material.transparent) n++; walk(k); } };
+        walk(c); if(n < 20) continue;
+        roots.push(c); for(const o of list) objs.push(o);
+      }
+      snaps = [snap()]; ph = 1; fr = 0; return;
+    }
+    if(ph === 1 && fr >= 25){ snaps.push(snap()); ph = 2; fr = 0; return; }
+    if(ph === 2 && fr >= 40){
+      snaps.push(snap()); ph = 3;
+      const [a, b, c] = snaps, skip = new Set();
+      for(let i=0;i<objs.length;i++) for(let k=0;k<16;k++){ const j = i*16 + k; if(Math.abs(a[j] - b[j]) > 1e-5 || Math.abs(b[j] - c[j]) > 1e-5){ skip.add(objs[i]); break; } }
+      for(const q of asgGods) skip.add(q.w);
+      for(const q of dwarfArms) skip.add(q.a);
+      const arr = Array.from(skip); let n = 0;
+      for(const r of roots){ try{ n += mergeStatic(r, arr, 100); }catch(err){ console.warn('asg-merge', err); } }
+      window.__asgMerge = {roots:roots.length, moved:skip.size, merged:n};
+      objs = null; snaps = [];
+    }
+  }));
+}catch(err){ console.warn('asg-merge', err); } })();
 
 /* ============ 선계 곤륜산 분위기 꾸미기: 노을빛 옥색 하늘, 무지개, 하늘을 나는 용, 빛기둥, 연등, 소원 등불, 해태 석상 ============ */
 (function(){ try{
