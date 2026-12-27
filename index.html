@@ -2292,7 +2292,7 @@ for(let i=0;i<14;i++){
   sunG.traverse(o => { o.frustumCulled = false; }); sunG.userData.keep = true; scene.add(sunG);
   const sunDir = new THREE.Vector3(0.55, 0.3, -0.78).normalize();
   // 그라데이션 하늘 돔: 땅 가까이는 안개색, 위로 갈수록 짙어져요 (낮·천국·지옥마다 색이 달라요)
-  const SKIES = {0x9fd8ff:[0x9fd8ff, 0x4f98e6], 0xcfeaff:[0xf3ecff, 0x9cc4ff], 0x2a0a0e:[0x6a1c12, 0x10030a], 0xd6ecff:[0xfff3da, 0x86c0ff], 0x9fd4f0:[0x9fd4f0, 0x5aa0e0], 0x8fb8d8:[0x8fb8d8, 0x5a88b8], 0xcfeee8:[0xffe6cc, 0x3c74d4, 0x9ad8e6], 0xd6a890:[0xf6c49c, 0x241f5c, 0xb8689a], 0x8a98a8:[0xd2e6f4, 0x1c2e6e, 0x6a8ac8], 0xbccce4:[0xeaf1fa, 0x1f3278, 0x6f8fc9], 0xf8e8bc:[0xfff0cc, 0x58b4e6, 0xb8e6d6], 0xf2cf9c:[0xffe0b0, 0x2e4a8c, 0xeaa878], 0x0a1c18:[0x2c5a4a, 0x03080e, 0x123830], 0x4a1410:[0x8a3418, 0x1a0604], 0x2a0a04:[0x8a2a0a, 0x120402]};
+  const SKIES = {0x9fd8ff:[0x9fd8ff, 0x4f98e6], 0xcfeaff:[0xf3ecff, 0x9cc4ff], 0x2a0a0e:[0x6a1c12, 0x10030a], 0xd6ecff:[0xfff3da, 0x86c0ff], 0x9fd4f0:[0x9fd4f0, 0x5aa0e0], 0x8fb8d8:[0x8fb8d8, 0x5a88b8], 0xcfeee8:[0xffe6cc, 0x3c74d4, 0x9ad8e6], 0xd6a890:[0xf6c49c, 0x241f5c, 0xb8689a], 0x8a98a8:[0xd2e6f4, 0x1c2e6e, 0x6a8ac8], 0xbccce4:[0xeaf1fa, 0x1f3278, 0x6f8fc9], 0xf8e8bc:[0xfff0cc, 0x58b4e6, 0xb8e6d6], 0xf2cf9c:[0xffe0b0, 0x2e4a8c, 0xeaa878], 0x0a1c18:[0x2c5a4a, 0x03080e, 0x123830], 0x0b0818:[0x2a1a3a, 0x04030a, 0x120c24], 0x03222e:[0x0a4452, 0x1a8fa8, 0x0e6a7e], 0x4a1410:[0x8a3418, 0x1a0604], 0x2a0a04:[0x8a2a0a, 0x120402]};
   const skyU = {uHor:{value:new THREE.Color(0x9fd8ff)}, uZen:{value:new THREE.Color(0x4f98e6)}, uMid:{value:new THREE.Color(0x77b8f0)}};
   const dome = new THREE.Mesh(new THREE.SphereGeometry(440, 24, 14), new THREE.ShaderMaterial({
     uniforms:skyU, side:THREE.BackSide, depthWrite:false, fog:false,
@@ -14699,7 +14699,6 @@ const tombGate = (() => {
   // 보스의 둥지: 검은 구덩이와 금빛 고리
   box(22,0.4,22,0x0a0810,0,0.1,-38,g,true); for(let i=0;i<24;i++){ const a = i/24*Math.PI*2; box(1,0.5,1,i%2 ? AU : AU2,Math.cos(a)*11,0.3,-38 + Math.sin(a)*11,g,true); }
   // 하늘의 꺼져 가는 거대한 별
-  box(40,40,1,noFog(0x2a1a10),40,70,-200,g,true); box(48,48,0.6,noFogT(0xffa33d,0.25),40,70,-201,g,true);
   // 돌아가는 문
   for(const s of [-1,1]) box(1.2,6,1.2,0x2a2a34,s*3,3,59,g); box(7.2,0.8,1.2,0x2a2a34,0,6.2,59,g); box(4.4,5,0.2,new THREE.MeshBasicMaterial({color:0x7fd8ff, transparent:true, opacity:0.6}),0,3,59,g,true);
   keepAll(g);
@@ -14791,11 +14790,11 @@ function enterTomb(){
   }, 900);
 }
 function tombEnv(){
-  scene.background.setHex(0x07060e); scene.fog.color.setHex(0x14101e); scene.fog.near = 40; scene.fog.far = 230;
+  scene.background.setHex(0x0b0818); scene.fog.color.setHex(0x1a1428); scene.fog.near = 45; scene.fog.far = 290;
   hemi.color.setHex(0xfff0c8); hemi.groundColor.setHex(0x14101e); hemi.intensity = 0.8; sun.color.setHex(0xffe0a0);
 }
 function tombTick(dt){
-  if(inTomb && Math.random() < 0.5) emitRise(P.x + rand(-25,25), rand(0.2,1), P.z + rand(-25,25), Math.random() < 0.6 ? 0xffd23f : 0xffffff);
+  if(inTomb && Math.random() < 0.12) emitRise(P.x + rand(-25,25), rand(0.2,1), P.z + rand(-25,25), Math.random() < 0.6 ? 0xffd23f : 0xffffff);
 }
 
 QUESTS.push(
@@ -14945,12 +14944,12 @@ function leaveYha(){
   }, 900);
 }
 function yhaEnv(){
-  scene.background.setHex(0x021a22); scene.fog.color.setHex(0x06323c); scene.fog.near = 25; scene.fog.far = 170;
+  scene.background.setHex(0x03222e); scene.fog.color.setHex(0x0a4452); scene.fog.near = 30; scene.fog.far = 215;
   hemi.color.setHex(0xa8f0ff); hemi.groundColor.setHex(0x06202a); hemi.intensity = 0.85; sun.color.setHex(0x9fe8ff);
 }
 function yhaTick(dt){
   yhaGate.visible = !!P.cthWin;
-  if(inYha && Math.random() < 0.7) emitRise(P.x + rand(-25,25), rand(0.2,2), P.z + rand(-25,25), Math.random() < 0.6 ? 0xbff8ff : 0x2ae0cf);
+  if(inYha && Math.random() < 0.15) emitRise(P.x + rand(-25,25), rand(0.2,2), P.z + rand(-25,25), Math.random() < 0.6 ? 0xbff8ff : 0x2ae0cf);
 }
 QUESTS.push({ytask:'yha', title:'이하-은트레이: 심해의 괴물들', desc:'르뤼에 왕궁 테라스, 봉인된 문 오른쪽의 심해의 문으로 이하-은트레이에 가요. 잠든 거대한 심해 괴물 4마리를 모두 쓰러뜨려요 (권장 Lv.105)', type:'yha', need:4, reward:{exp:30000, money:30000}});
 
@@ -15409,6 +15408,177 @@ QUESTS.push(
   }));
   setTimeout(() => { try{ mergeStatic(R); }catch(err){ console.warn('cth-merge', err); } }, 1500);
 }catch(err){ console.warn('cth-deco', err); } })();
+
+/* ============ 별의 무덤 분위기·맵 꾸미기: 성운과 별무리, 꺼져 가는 붉은 별, 고리 행성, 별똥별, 운석 구덩이, 별 묘비 길, 보스 구덩이의 빛기둥 ============ */
+(function(){ try{
+  const T = new THREE.Group(); T.position.set(TOMB.x, 0, TOMB.z); scene.add(T);
+  const nb = (w,h,d,c,x,y,z,p) => box(w,h,d,c,x,y,z,p || T,true);
+  const ZC = Math.PI*2, tg = [], GOLD = gm(0xffd23f), ORG = gm(0xffa33d);
+  const glow = (p, x, y, z, col, s, op, pulse) => { const sp = asgGlow(p, x, y, z, col, s, s, op, 0); if(pulse) tg.push({s:sp, op, ph:Math.random()*6.28, k:pulse}); return sp; };
+  const free = (x, z) => !(Math.abs(x) < 10 && z > 6) && Math.hypot(x, z + 38) > 18 && Math.hypot(x + 26, z - 4) > 6 && Math.hypot(x - 26, z - 4) > 6;
+
+  /* ---------- 땅: 운석 구덩이, 잿빛 얼룩, 식어 가는 별조각 ---------- */
+  for(let i=0;i<30;i++) nb(rand(6,14), 0.04, rand(6,14), i%2 ? 0x1a1824 : 0x302c3c, rand(-58,58), 0.22, rand(-58,58));
+  for(let i=0, n=0;i<80 && n<14;i++){
+    const x = rand(-56,56), z = rand(-56,50); if(!free(x, z)) continue; n++; const r = rand(2.4,4.2);
+    nb(r*2.2, 0.05, r*2.2, 0x0e0a10, x, 0.23, z);
+    for(let k=0;k<9;k++){ const a = k/9*ZC; nb(1.3, rand(0.5,1), 1.3, 0x2a2834, x + Math.cos(a)*r, 0.5, z + Math.sin(a)*r).rotation.y = -a; }
+    nb(r*1.2, 0.04, r*1.2, ORG, x, 0.27, z); glow(T, x, 2.6, z, 0xff8a30, 6, 0.4, 1 + (n%3)*0.3);
+  }
+  for(let i=0, n=0;i<80 && n<16;i++){
+    const cx = rand(-58,58), cz = rand(-58,50); if(!free(cx, cz)) continue; n++;
+    for(let k=0;k<4;k++){ const h = rand(1.6,5.5)*(k ? 0.6 : 1); tilt(nb(rand(0.5,0.9), h, rand(0.5,0.9), k%2 ? GOLD : ORG, cx + rand(-1.3,1.3), h/2, cz + rand(-1.3,1.3)), rand(-0.3,0.3), rand(0,3), rand(-0.3,0.3)); }
+    glow(T, cx, 3, cz, 0xffc040, 7, 0.42, 1 + (n%3)*0.25); circles.push({x:TOMB.x + cx, z:TOMB.z + cz, r:1.3});
+  }
+
+  /* ---------- 별 묘비 길 (문에서 구덩이로) ---------- */
+  for(let i=0;i<7;i++) for(const k of [-1,1]){
+    const x = k*8, z = 50 - i*8; nb(2.4, 3.6, 0.7, 0x2a2a38, x, 1.8, z); nb(2, 0.6, 0.6, 0x34344a, x, 3.9, z);
+    nb(0.7, 0.7, 0.1, GOLD, x, 2.4, z + 0.4); for(const a of [0,1,2,3]) nb(0.14, 0.7, 0.1, GOLD, x, 2.4, z + 0.42).rotation.z = a*0.7854;
+    nb(0.5, 0.5, 0.5, ORG, x + k*-1.6, 0.45, z); glow(T, x + k*-1.6, 1.9, z, 0xffb040, 4.2, 0.55, 1.6 + i*0.1); circles.push({x:TOMB.x + x, z:TOMB.z + z, r:1.4});
+  }
+
+  /* ---------- 보스 구덩이: 황금 고리 · 빛기둥 · 떠도는 별조각 ---------- */
+  for(const r of [13.5, 16.5, 19.5]) for(let i=0;i<32;i++){ const a = i/32*ZC; nb(1.8, 0.1, 0.5, i%2 ? GOLD : ORG, Math.cos(a)*r, 0.28, -38 + Math.sin(a)*r).rotation.y = -a; }
+  for(let i=0;i<12;i++){ const a = i/12*ZC; nb(7, 0.08, 0.3, GOLD, Math.cos(a)*17, 0.3, -38 + Math.sin(a)*17).rotation.y = -a; }
+  const col = new THREE.Mesh(new THREE.BoxGeometry(6, 70, 6), new THREE.MeshBasicMaterial({color:0xffc860, transparent:true, opacity:0.1, depthWrite:false, blending:THREE.AdditiveBlending})); col.position.set(0, 35, -38); col.userData.noMerge = true; col.userData.keep = true; T.add(col);
+  glow(T, 0, 16, -38, 0xffb040, 38, 0.3, 0.6);
+  const OB = new THREE.Group(); OB.position.set(TOMB.x, 0, TOMB.z - 38); OB.userData.keep = true; OB.userData.noMerge = true; scene.add(OB); const frags = [];
+  for(let i=0;i<9;i++){ const q = new THREE.Group(), s = rand(0.9,2); box(s, s*1.4, s*0.8, i%2 ? 0x3a3446 : 0x4a4258, 0, 0, 0, q, true); box(s*0.4, s*1.2, s*0.3, i%3 ? GOLD : ORG, 0, 0, s*0.42, q, true); OB.add(q); frags.push({q, a:i/9*ZC, r:rand(7,11), y:rand(7,14), sp:rand(0.2,0.45)*(i%2 ? 1 : -1), ph:rand(0,6.28)}); }
+  keepAll(OB); keepAll(T);
+
+  /* ---------- 하늘: 성운 · 별무리 · 꺼져 가는 붉은 별 · 고리 행성 · 별똥별 ---------- */
+  const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
+  { const N = 1000, p = new Float32Array(N*3), c = new Float32Array(N*3), cols = [[1,1,1],[1,0.9,0.7],[0.7,0.8,1],[1,0.75,0.5]];
+    for(let i=0;i<N;i++){ const a = rand(0,ZC), e = Math.asin(rand(0.02,1)), r = 420; p[i*3] = Math.cos(a)*Math.cos(e)*r; p[i*3+1] = Math.sin(e)*r; p[i*3+2] = Math.sin(a)*Math.cos(e)*r; const k = cols[i%4], b = rand(0.5,1); c[i*3] = k[0]*b; c[i*3+1] = k[1]*b; c[i*3+2] = k[2]*b; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    const st = new THREE.Points(g, new THREE.PointsMaterial({size:2.2, sizeAttenuation:false, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false, fog:false})); st.frustumCulled = false; sky.add(st); }
+  for(let i=0;i<12;i++){ const a = rand(0,ZC), e = rand(0.08,0.85), r = 350, s = rand(240,430), sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:[0x7a3aff,0xff5a9a,0x3a6aff,0xffb04a,0x5a2aaa][i%5], transparent:true, opacity:rand(0.1,0.2), depthWrite:false, fog:false, blending:THREE.AdditiveBlending})); sp.position.set(Math.cos(a)*Math.cos(e)*r, Math.sin(e)*r, Math.sin(a)*Math.cos(e)*r); sp.scale.set(s, s*rand(0.5,0.9), 1); sky.add(sp); }
+  const dying = new THREE.Group(); { const dx = 0.45, dy = 0.3, dz = -0.84, l = Math.hypot(dx,dy,dz); dying.position.set(dx/l*370, dy/l*370, dz/l*370); dying.rotation.y = Math.atan2(-dx, -dz); sky.add(dying); }
+  const dyS = []; for(const [sz, c, o, tex, add] of [[460,0xff5a2a,0.2,asgGlowTex,1],[270,0xff8a3a,0.34,asgGlowTex,1],[130,0xffb060,0.55,asgGlowTex,1],[64,0xffd8a0,1,asgDiscTex,0]]){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color:c, transparent:true, opacity:o, depthWrite:false, fog:false, blending:add ? THREE.AdditiveBlending : THREE.NormalBlending})); sp.scale.set(sz, sz, 1); dying.add(sp); dyS.push({sp, sz, o}); }
+  { const pl = new THREE.Group(); const dx = -0.72, dy = 0.34, dz = -0.6, l = Math.hypot(dx,dy,dz); pl.position.set(dx/l*360, dy/l*360, dz/l*360); pl.rotation.y = Math.atan2(-dx, -dz); sky.add(pl);
+    const mk = (sz, c, o, tex, add, x, y, z) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color:c, transparent:true, opacity:o, depthWrite:false, fog:false, blending:add ? THREE.AdditiveBlending : THREE.NormalBlending})); sp.position.set(x, y, z); sp.scale.set(sz, sz, 1); pl.add(sp); };
+    mk(220, 0x6a4aff, 0.16, asgGlowTex, 1, 0, 0, -0.5); mk(96, 0x3e3070, 1, asgDiscTex, 0, 0, 0, 0); mk(74, 0x5a4a92, 1, asgDiscTex, 0, -9, 8, 0.3); mk(34, 0x8a78c0, 0.8, asgDiscTex, 0, -22, 20, 0.6);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(70, 118, 48), new THREE.MeshBasicMaterial({color:0xb89a7a, side:THREE.DoubleSide, transparent:true, opacity:0.38, depthWrite:false, fog:false})); ring.rotation.set(1.25, 0.2, 0.3); pl.add(ring); }
+  const streaks = []; for(let i=0;i<2;i++){ const m = new THREE.Mesh(new THREE.PlaneGeometry(60, 0.9), new THREE.MeshBasicMaterial({color:0xfff0c0, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, fog:false, side:THREE.DoubleSide})); m.visible = false; sky.add(m); streaks.push({m, t:-rand(1,5), dir:new THREE.Vector3()}); }
+
+  /* ---------- 황금 별먼지 ---------- */
+  const NS = 460, sP = new Float32Array(NS*3), sV = new Float32Array(NS);
+  for(let i=0;i<NS;i++){ sP[i*3] = TOMB.x + rand(-45,45); sP[i*3+1] = rand(0,16); sP[i*3+2] = TOMB.z + rand(-45,45); sV[i] = rand(0.3,1.1); }
+  const sG = new THREE.BufferGeometry(); sG.setAttribute('position', new THREE.BufferAttribute(sP, 3));
+  const dust = new THREE.Points(sG, new THREE.PointsMaterial({map:asgGlowTex, color:0xffd070, size:0.7, sizeAttenuation:true, transparent:true, opacity:0.85, depthWrite:false, blending:THREE.AdditiveBlending})); dust.frustumCulled = false; dust.visible = false; dust.userData.keep = true; dust.userData.noCull = true; scene.add(dust);
+
+  let tt = 0;
+  decoTick.push(asgSafe(dt => {
+    const on = !!inTomb; sky.visible = dust.visible = OB.visible = on; if(!on) return;
+    tt += dt; sky.position.copy(camera.position);
+    for(const e of tg) e.s.material.opacity = e.op*(0.7 + 0.3*Math.sin(tt*e.k*2 + e.ph));
+    col.material.opacity = 0.08 + 0.05*Math.sin(tt*1.3);
+    for(const d of dyS){ const k = 1 + Math.sin(tt*0.9)*0.05; d.sp.scale.set(d.sz*k, d.sz*k, 1); }
+    for(const f of frags){ const a = f.a + tt*f.sp; f.q.position.set(Math.cos(a)*f.r, f.y + Math.sin(tt*0.8 + f.ph)*1.2, Math.sin(a)*f.r); f.q.rotation.y += dt*0.6; f.q.rotation.x += dt*0.3; }
+    for(const s of streaks){
+      s.t += dt;
+      if(s.t < 0){ s.m.visible = false; continue; }
+      if(!s.on){ s.on = true; const az = rand(0,ZC), el = rand(0.35,0.85); s.m.position.set(Math.cos(az)*Math.cos(el)*330, Math.sin(el)*330, Math.sin(az)*Math.cos(el)*330); s.m.lookAt(camera.position); s.m.rotateZ(rand(-0.5,-0.15)); s.dir.set(1,0,0).applyQuaternion(s.m.quaternion); s.m.visible = true; }
+      s.m.position.addScaledVector(s.dir, 320*dt); s.m.material.opacity = Math.sin(Math.min(1, s.t/0.9)*Math.PI)*0.9;
+      if(s.t > 0.9){ s.on = false; s.m.visible = false; s.t = -rand(3,8); }
+    }
+    const a = sG.attributes.position.array;
+    for(let i=0;i<NS;i++){
+      let x = a[i*3] + Math.sin(tt*0.6 + i)*0.4*dt, y = a[i*3+1] + sV[i]*dt, z = a[i*3+2] + Math.cos(tt*0.5 + i*1.3)*0.4*dt;
+      if(y > 16) y -= 16; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90;
+      a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z;
+    }
+    sG.attributes.position.needsUpdate = true;
+  }));
+  setTimeout(() => { try{ mergeStatic(T); }catch(err){ console.warn('tomb-merge', err); } }, 1500);
+}catch(err){ console.warn('tomb-deco', err); } })();
+
+/* ============ 이하-은트레이 분위기·맵 꾸미기: 일렁이는 수면 빛, 바닥의 빛무늬, 햇살 기둥, 물고기 떼와 해파리, 난파선, 빛나는 산호, 멀리 가라앉은 도시와 고래 ============ */
+(function(){ try{
+  const Y = new THREE.Group(); Y.position.set(YHA.x, 0, YHA.z); scene.add(Y);
+  const nb = (w,h,d,c,x,y,z,p) => box(w,h,d,c,x,y,z,p || Y,true);
+  const ZC = Math.PI*2, yg = [];
+  const glow = (p, x, y, z, col, s, op, pulse) => { const sp = asgGlow(p, x, y, z, col, s, s, op, 0); if(pulse) yg.push({s:sp, op, ph:Math.random()*6.28, k:pulse}); return sp; };
+  const free = (x, z) => !(Math.abs(x) < 9 && z > 38) && ![[-30,-22],[30,-22],[-30,22],[30,22]].some(([a,b]) => Math.hypot(x-a, z-b) < 13) && Math.hypot(x, z) > 12;
+
+  /* ---------- 바닥에 일렁이는 빛무늬 (물결이 만드는 빛) ---------- */
+  const cau = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.ShaderMaterial({uniforms:{uT:{value:0}}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+    fragmentShader:'uniform float uT; varying vec3 vW; void main(){ vec2 uv = vW.xz*0.085; float t = uT*0.45; vec2 p = mod(uv*6.28318, 6.28318) - 250.0; vec2 i = p; float c = 1.0; float inten = 0.005; for(int n=0;n<4;n++){ float tt = t*(1.0 - (3.5/float(n+1))); i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x)); c += 1.0/length(vec2(p.x/(sin(i.x+tt)/inten), p.y/(cos(i.y+tt)/inten))); } c /= 4.0; c = 1.17 - pow(c, 1.4); float v = pow(abs(c), 8.0); float d = distance(vW.xz, cameraPosition.xz); float f = smoothstep(150.0, 35.0, d); gl_FragColor = vec4(vec3(0.35,0.95,1.0)*v*0.3*f, 1.0); }'}));
+  cau.rotation.x = -Math.PI/2; cau.position.set(YHA.x, 0.27, YHA.z); cau.userData.keep = true; cau.userData.noCull = true; cau.visible = false; scene.add(cau);
+
+  /* ---------- 햇살 기둥 (수면에서 내려와요) ---------- */
+  const rays = []; const RM = new THREE.MeshBasicMaterial({color:0x8ae8ff, transparent:true, opacity:0.08, depthWrite:false, blending:THREE.AdditiveBlending});
+  for(let i=0;i<14;i++){ const m = new THREE.Mesh(new THREE.BoxGeometry(rand(3,8), 100, rand(3,8)), RM.clone()); m.position.set(rand(-62,62), 40, rand(-62,50)); m.rotation.z = 0.28; m.rotation.y = rand(0,3); m.userData.keep = true; m.userData.noMerge = true; Y.add(m); rays.push({m, ph:rand(0,6.28)}); }
+
+  /* ---------- 땅: 빛나는 산호, 켈프 숲, 큰 조개, 난파선 ---------- */
+  for(let i=0, n=0;i<120 && n<20;i++){
+    const cx = rand(-60,56), cz = rand(-60,54); if(!free(cx, cz)) continue; n++; const cols = [0xff5a9a, 0x7a5aff, 0x2ae0cf, 0xff9a3a][n%4], mat = gm(cols);
+    for(let k=0;k<6;k++){ const h = rand(1.6,5)*(k ? 0.65 : 1.1); tilt(nb(rand(0.35,0.7), h, rand(0.35,0.7), mat, cx + rand(-1.5,1.5), h/2, cz + rand(-1.5,1.5)), rand(-0.45,0.45), rand(0,3), rand(-0.45,0.45)); }
+    glow(Y, cx, 3.2, cz, cols, 7, 0.4, 1 + (n%3)*0.3); circles.push({x:YHA.x + cx, z:YHA.z + cz, r:1.4});
+  }
+  for(let i=0, n=0;i<160 && n<26;i++){
+    const x = rand(-64,60), z = rand(-64,56); if(!free(x, z)) continue; n++; const h = rand(7,15);
+    for(let k=0;k<6;k++) tilt(nb(0.5, h/5, 0.5, k%2 ? 0x2a7a3a : 0x1f6a34, x + Math.sin(k*0.9 + n)*0.5, h/5*(k + 0.5), z), 0, 0, Math.sin(k*0.9 + n)*0.12);
+  }
+  { const q = new THREE.Group(); q.position.set(0, 0, 18); Y.add(q);
+    nb(6, 1.6, 4, 0xd8c8b8, 0, 0.9, 0, q); nb(5.2, 0.8, 3.4, 0xc0b0a0, 0, 1.9, 0, q); nb(1.2, 1.2, 1.2, 0xfff6ff, 0, 1.6, 0, q); glow(q, 0, 2.6, 0, 0xcff4ff, 7, 0.55, 1.2); circles.push({x:YHA.x, z:YHA.z + 18, r:3.2}); }
+  { const q = new THREE.Group(); q.position.set(-44, 0, 44); q.rotation.set(0, 0.5, 0.22); Y.add(q); const W = 0x4a3426, W2 = 0x3a281e;
+    nb(2.4, 1.4, 22, W2, 0, 1.2, 0, q);
+    for(let i=0;i<9;i++){ const z = -9 + i*2.3; for(const k of [-1,1]) tilt(nb(0.5, 7 - Math.abs(i - 4)*0.35, 0.5, W, k*2.3, 3.6, z, q), 0, 0, -k*0.35); }
+    for(let i=0;i<5;i++) for(const k of [-1,1]) nb(0.3, 0.7, 4, i%2 ? W : W2, k*3.3, 1.2 + i*1.1, -6 + i*2.6, q);
+    tilt(nb(0.7, 15, 0.7, W, 0, 8.5, -1, q), 0.3, 0, 0.1); nb(5, 6, 0.1, 0xcfc8b0, 0.2, 10, 1.5, q).rotation.x = 0.3;
+    glow(q, 0, 6, 6, 0x5affd8, 9, 0.5, 1.1); circles.push({x:YHA.x - 44, z:YHA.z + 44, r:6}); }
+
+  /* ---------- 하늘(수면): 빛나는 수면 · 먼 가라앉은 도시 · 지나가는 고래 ---------- */
+  const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
+  const surf = new THREE.Mesh(new THREE.PlaneGeometry(1100, 1100), new THREE.ShaderMaterial({uniforms:{uT:{value:0}}, transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, fog:false,
+    vertexShader:'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+    fragmentShader:'uniform float uT; varying vec3 vW; void main(){ vec2 p = vW.xz*0.03; float a = sin(p.x*3.0 + uT*0.7 + sin(p.y*2.2 + uT*0.5)*1.8); float b = sin(p.y*3.4 - uT*0.6 + sin(p.x*1.7 + uT*0.3)*1.6); float v = smoothstep(0.55,1.0,a*b); vec3 c = vec3(0.2,0.7,0.85)*0.28 + vec3(0.6,1.0,1.0)*v*0.6; gl_FragColor = vec4(c, 1.0); }'}));
+  surf.rotation.x = Math.PI/2; surf.position.y = 130; sky.add(surf);
+  { const sm = c => new THREE.MeshBasicMaterial({color:c, fog:false}), TW = [sm(0x0a3e4a), sm(0x083440), sm(0x0c4654)], GL = sm(0x4af0ff);
+    for(let i=0;i<30;i++){ const a = i/30*ZC + rand(-0.08,0.08), R = rand(240,330), h = rand(20,70), w = rand(8,18), q = new THREE.Group(); q.position.set(Math.cos(a)*R, -40, Math.sin(a)*R); q.rotation.y = -a; sky.add(q);
+      let y = 0, tw = w; for(let k=0;k<4;k++){ const th = h*(0.32 - k*0.04); box(tw, th, tw, TW[(i+k)%3], 0, y + th/2, 0, q, true); y += th; tw *= 0.72; }
+      box(1, 10, 1, TW[0], 0, y + 5, 0, q, true); if(i%2) box(w*0.12, 3, 0.2, GL, 0, h*0.3, w*0.52, q, true); } }
+  const whale = new THREE.Group(); sky.add(whale);
+  { const WM = new THREE.MeshBasicMaterial({color:0x04232e, fog:false}); const wb = (w,h,d,x,y,z,p) => box(w,h,d,WM,x,y,z,p || whale,true);
+    wb(18,12,46,0,0,0); wb(14,9,18,0,-1,28); wb(10,7,12,0,-1,-30); wb(2.4,14,18,0,-3,-14).rotation.x = 0.15;
+    const tail = new THREE.Group(); tail.position.set(0,-1,-38); whale.add(tail); wb(28,2,9,0,0,-3,tail); whale.userData.tail = tail;
+    for(const k of [-1,1]) wb(14,1.6,6,k*12,-5,8).rotation.z = -k*0.5; whale.position.set(-300, 80, -60); }
+
+  /* ---------- 물고기 떼와 해파리 ---------- */
+  const FS = new THREE.Group(); FS.userData.keep = true; FS.userData.noMerge = true; FS.visible = false; scene.add(FS); const schools = [];
+  for(let s=0;s<4;s++){ const cols = [[0xcfe8ff,0x8ac8ff],[0xffa84a,0xff7a2a],[0xffe86a,0x2ab0d8],[0xd0b0ff,0xff7ad8]][s], fish = [];
+    for(let i=0;i<12;i++){ const f = new THREE.Group(); box(0.9,0.5,0.3,cols[0],0,0,0,f,true); box(0.4,0.6,0.1,cols[1],-0.7,0,0,f,true); box(0.3,0.3,0.1,0x0a0a10,0.25,0.08,0.17,f,true); FS.add(f); fish.push({f, ox:rand(-4,4), oy:rand(-2,2), oz:rand(-4,4), ph:rand(0,6.28)}); }
+    schools.push({fish, r:rand(24,48), y:rand(6,18), sp:rand(0.1,0.22)*(s%2 ? 1 : -1), ph:rand(0,6.28)}); }
+  keepAll(FS);
+  const JM = new THREE.Group(); JM.userData.keep = true; JM.userData.noMerge = true; JM.visible = false; scene.add(JM); const jellies = [];
+  for(let i=0;i<9;i++){ const q = new THREE.Group(), col = [0xff9ad8, 0x9affea, 0xb89aff][i%3]; const bm = new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:0.5, depthWrite:false}); const bell = new THREE.Mesh(new THREE.BoxGeometry(2.4,1,2.4), bm); q.add(bell); const bell2 = new THREE.Mesh(new THREE.BoxGeometry(1.6,0.8,1.6), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.5, depthWrite:false})); bell2.position.y = 0.5; q.add(bell2);
+    const ten = []; for(let k=0;k<5;k++){ const t = new THREE.Mesh(new THREE.BoxGeometry(0.12, rand(2.5,4.5), 0.12), bm); t.position.set(rand(-0.9,0.9), -2.2, rand(-0.9,0.9)); q.add(t); ten.push(t); }
+    glow(q, 0, 0, 0, col, 10, 0.4, 0); JM.add(q); jellies.push({q, ten, cx:rand(-55,55), cz:rand(-55,45), y:rand(7,22), ph:rand(0,6.28)}); }
+
+  /* ---------- 거품과 바다눈 ---------- */
+  const mkPts = (n, size, color, op, yRange) => { const p = new Float32Array(n*3), v = new Float32Array(n); for(let i=0;i<n;i++){ p[i*3] = YHA.x + rand(-45,45); p[i*3+1] = rand(0,yRange); p[i*3+2] = YHA.z + rand(-45,45); v[i] = rand(0.3,1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const pt = new THREE.Points(g, new THREE.PointsMaterial({map:asgDiscTex, color, size, sizeAttenuation:true, transparent:true, opacity:op, depthWrite:false})); pt.frustumCulled = false; pt.visible = false; pt.userData.keep = true; pt.userData.noCull = true; scene.add(pt); return {pt, g, v, n, yRange}; };
+  const bub = mkPts(260, 0.4, 0xdff8ff, 0.55, 34), snow = mkPts(420, 0.16, 0xbfeaff, 0.7, 30);
+
+  keepAll(Y); keepAll(JM);
+  let tt = 0;
+  decoTick.push(asgSafe(dt => {
+    const on = !!inYha; cau.visible = sky.visible = FS.visible = JM.visible = bub.pt.visible = snow.pt.visible = on; if(!on) return;
+    tt += dt; sky.position.copy(camera.position); cau.material.uniforms.uT.value = tt; surf.material.uniforms.uT.value = tt;
+    for(const e of yg) e.s.material.opacity = e.op*(0.7 + 0.3*Math.sin(tt*e.k*2 + e.ph));
+    for(const r of rays) r.m.material.opacity = 0.05 + 0.05*Math.sin(tt*0.5 + r.ph);
+    whale.position.x += dt*9; if(whale.position.x > 320) whale.position.x = -320; whale.rotation.y = Math.PI/2; const tl = whale.userData.tail; if(tl) tl.rotation.x = Math.sin(tt*0.9)*0.3;
+    for(const s of schools){ const a = tt*s.sp + s.ph; for(const o of s.fish){ const aa = a + o.ox*0.02, r = s.r + o.oz; const x = YHA.x + Math.cos(aa)*r + o.ox, z = YHA.z + Math.sin(aa)*r, y = s.y + o.oy + Math.sin(tt + o.ph)*0.5; o.f.position.set(x, y, z); o.f.rotation.y = -aa + (s.sp > 0 ? Math.PI : 0); o.f.children[1].rotation.y = Math.sin(tt*9 + o.ph)*0.5; } }
+    for(const j of jellies){ j.q.position.set(YHA.x + j.cx + Math.sin(tt*0.2 + j.ph)*4, j.y + Math.sin(tt*0.9 + j.ph)*2.2, YHA.z + j.cz + Math.cos(tt*0.17 + j.ph)*4); const k = 1 + Math.sin(tt*2 + j.ph)*0.1; j.q.children[0].scale.set(k, 1/k, k); j.ten.forEach((t, i) => { t.rotation.z = Math.sin(tt*1.5 + i + j.ph)*0.18; }); }
+    for(const o of [bub, snow]){ const a = o.g.attributes.position.array, up = o === bub;
+      for(let i=0;i<o.n;i++){ let x = a[i*3] + Math.sin(tt*0.7 + i)*0.3*dt, y = a[i*3+1] + (up ? o.v[i]*3.4 : -o.v[i]*0.6)*dt, z = a[i*3+2] + Math.cos(tt*0.6 + i)*0.3*dt;
+        if(up && y > o.yRange) y -= o.yRange; if(!up && y < 0) y += o.yRange; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90; a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z; }
+      o.g.attributes.position.needsUpdate = true; }
+  }));
+  setTimeout(() => { try{ mergeStatic(Y); }catch(err){ console.warn('yha-merge', err); } }, 1500);
+}catch(err){ console.warn('yha-deco', err); } })();
 
 /* ============ 알프헤임 분위기·맵 꾸미기: 황금빛 노을 숲, 햇살 기둥, 시냇물, 거대한 요정 나무 숲, 빛나는 버섯, 떠 있는 섬, 어둠 요정의 공터 ============ */
 (function(){ try{
