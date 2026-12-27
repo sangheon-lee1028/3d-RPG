@@ -2292,7 +2292,7 @@ for(let i=0;i<14;i++){
   sunG.traverse(o => { o.frustumCulled = false; }); sunG.userData.keep = true; scene.add(sunG);
   const sunDir = new THREE.Vector3(0.55, 0.3, -0.78).normalize();
   // 그라데이션 하늘 돔: 땅 가까이는 안개색, 위로 갈수록 짙어져요 (낮·천국·지옥마다 색이 달라요)
-  const SKIES = {0x9fd8ff:[0x9fd8ff, 0x4f98e6], 0xcfeaff:[0xf3ecff, 0x9cc4ff], 0x2a0a0e:[0x6a1c12, 0x10030a], 0xd6ecff:[0xfff3da, 0x86c0ff], 0x9fd4f0:[0x9fd4f0, 0x5aa0e0], 0x8fb8d8:[0x8fb8d8, 0x5a88b8], 0xcfeee8:[0xffe6cc, 0x3c74d4, 0x9ad8e6], 0xd6a890:[0xf6c49c, 0x241f5c, 0xb8689a], 0x8a98a8:[0xd2e6f4, 0x1c2e6e, 0x6a8ac8], 0xbccce4:[0xeaf1fa, 0x1f3278, 0x6f8fc9], 0xf8e8bc:[0xfff0cc, 0x58b4e6, 0xb8e6d6], 0xf2cf9c:[0xffe0b0, 0x2e4a8c, 0xeaa878], 0x4a1410:[0x8a3418, 0x1a0604], 0x2a0a04:[0x8a2a0a, 0x120402]};
+  const SKIES = {0x9fd8ff:[0x9fd8ff, 0x4f98e6], 0xcfeaff:[0xf3ecff, 0x9cc4ff], 0x2a0a0e:[0x6a1c12, 0x10030a], 0xd6ecff:[0xfff3da, 0x86c0ff], 0x9fd4f0:[0x9fd4f0, 0x5aa0e0], 0x8fb8d8:[0x8fb8d8, 0x5a88b8], 0xcfeee8:[0xffe6cc, 0x3c74d4, 0x9ad8e6], 0xd6a890:[0xf6c49c, 0x241f5c, 0xb8689a], 0x8a98a8:[0xd2e6f4, 0x1c2e6e, 0x6a8ac8], 0xbccce4:[0xeaf1fa, 0x1f3278, 0x6f8fc9], 0xf8e8bc:[0xfff0cc, 0x58b4e6, 0xb8e6d6], 0xf2cf9c:[0xffe0b0, 0x2e4a8c, 0xeaa878], 0x0a1c18:[0x2c5a4a, 0x03080e, 0x123830], 0x4a1410:[0x8a3418, 0x1a0604], 0x2a0a04:[0x8a2a0a, 0x120402]};
   const skyU = {uHor:{value:new THREE.Color(0x9fd8ff)}, uZen:{value:new THREE.Color(0x4f98e6)}, uMid:{value:new THREE.Color(0x77b8f0)}};
   const dome = new THREE.Mesh(new THREE.SphereGeometry(440, 24, 14), new THREE.ShaderMaterial({
     uniforms:skyU, side:THREE.BackSide, depthWrite:false, fog:false,
@@ -11783,13 +11783,13 @@ const oldQuest = id => QUESTS.findIndex(q => q.type === 'oldone' && q.target ===
 const oldCount = () => OLD_IDS.filter(id => P.qd[oldQuest(id)]).length;
 const cthTentacles = [];
 function cthEnv(){
-  scene.background.setHex(0x061410); scene.fog.color.setHex(0x0a1a16); scene.fog.near = 30; scene.fog.far = 230;
-  hemi.color.setHex(0x6aa89a); hemi.groundColor.setHex(0x061008); hemi.intensity = 0.62; sun.color.setHex(0x8ac8b0);
+  scene.background.setHex(0x0a1c18); scene.fog.color.setHex(0x0f2a26); scene.fog.near = 40; scene.fog.far = 300;
+  hemi.color.setHex(0x6aa89a); hemi.groundColor.setHex(0x061008); hemi.intensity = 0.7; sun.color.setHex(0x8ac8b0);
 }
 function cthTick(dt){
   carcGate.visible = P.cthWin;
   for(const t of cthTentacles){ t.g.rotation.z = t.rz + Math.sin(T*0.7 + t.ph)*0.12; t.g.rotation.x = t.rx + Math.cos(T*0.5 + t.ph)*0.08; }
-  if(Math.random() < 0.5) emitRise(P.x + rand(-25,25), rand(0.2,1), P.z + rand(-25,25), Math.random() < 0.7 ? 0x5dff8a : 0x2ae0cf);
+  if(Math.random() < 0.12) emitRise(P.x + rand(-25,25), rand(0.2,1), P.z + rand(-25,25), Math.random() < 0.7 ? 0x5dff8a : 0x2ae0cf);
 }
 
 // 르뤼에 땅 높이: 왕궁 계단(0.5씩)과 테라스(12)
@@ -15319,6 +15319,96 @@ QUESTS.push(
   {atask:'cry', title:'알프헤임: 빛의 수정 캐기', desc:'아스가르드 프레이 옆의 황금 고리 문으로 알프헤임에 가요. 숲 곳곳의 빛의 수정 15개를 캐요. 수정은 캘 때마다 돈으로 바꿔 줘요 (Lv.120부터)', type:'crystal', need:15, reward:{exp:80000}},
   {atask:'lord', title:'알프헤임: 어둠 요정 군주 처치', desc:'알프헤임 북쪽 그늘진 공터에서 숲을 갉아먹는 어둠 요정 군주(Lv.124)를 쓰러뜨려요', type:'alflord', need:1, reward:{money:400000}},
 );
+
+/* ============ 르뤼에 분위기·맵 꾸미기: 병든 초록 폭풍 하늘, 번개, 일렁이는 검은 바다, 바다 위로 솟은 촉수와 가라앉은 도시, 떠 있는 돌조각, 안개 ============ */
+(function(){ try{
+  const R = new THREE.Group(); R.position.set(CTH.x, 0, CTH.z); scene.add(R);
+  const nb = (w,h,d,c,x,y,z,p) => box(w,h,d,c,x,y,z,p || R,true);
+  const ZC = Math.PI*2, cg = [], GREEN = gm(0x5dff8a), CYAN = gm(0x2ae0cf);
+  const glow = (p, x, y, z, col, s, op, pulse) => { const sp = asgGlow(p, x, y, z, col, s, s, op, 0); if(pulse) cg.push({s:sp, op, ph:Math.random()*6.28, k:pulse}); return sp; };
+  const on = () => inCth && !DG.active && !inDungeon;
+
+  /* ---------- 일렁이는 검은 바다 (먼 곳은 안개색으로 녹아요) ---------- */
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), new THREE.ShaderMaterial({uniforms:{uT:{value:0}, uFog:{value:new THREE.Color(0x0f2a26)}},
+    vertexShader:'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+    fragmentShader:'uniform float uT; uniform vec3 uFog; varying vec3 vW; void main(){ vec2 p = vW.xz*0.07; float a = sin(p.x*1.7 + uT*0.6 + sin(p.y*1.3 + uT*0.4)*1.6); float b = sin(p.y*2.1 - uT*0.5 + sin(p.x*0.9)*1.8); float v = a*b; vec3 c = mix(vec3(0.015,0.08,0.08), vec3(0.04,0.2,0.17), smoothstep(-1.0,1.0,v)); float gl = smoothstep(0.94,1.0,sin(p.x*9.0 + uT*1.3)*sin(p.y*8.0 - uT)); c += vec3(0.2,0.7,0.5)*gl*0.55; float d = distance(vW.xz, cameraPosition.xz); c = mix(c, uFog, smoothstep(70.0, 340.0, d)); gl_FragColor = vec4(c, 1.0); }'}));
+  sea.rotation.x = -Math.PI/2; sea.position.set(CTH.x, -0.88, CTH.z); sea.userData.keep = true; sea.userData.noCull = true; sea.visible = false; scene.add(sea);
+
+  /* ---------- 바다 위로 솟은 가라앉은 도시의 첨탑 (멀리, 초록 창이 빛나요) ---------- */
+  for(let i=0;i<22;i++){
+    const a = i/22*ZC + rand(-0.1,0.1), r = rand(95,250), x = Math.cos(a)*r, z = Math.sin(a)*r, w = rand(6,14), h = rand(22,70), q = new THREE.Group(); q.position.set(x,-1,z); q.rotation.set(rand(-0.18,0.18), rand(0,3), rand(-0.22,0.22)); R.add(q);
+    let y = 0, tw = w; for(let k=0;k<4;k++){ const th = h*(0.34 - k*0.05); nb(tw, th, tw*0.8, k%2 ? 0x1c2a24 : 0x16201c, 0, y + th/2, 0, q); y += th; tw *= 0.74; }
+    nb(0.8, 4, 0.8, 0x101814, 0, y + 2, 0, q);
+    for(let k=0;k<3;k++) nb(0.7, 2.2, 0.15, GREEN, rand(-w*0.25,w*0.25), h*(0.12 + k*0.14), w*0.42, q);
+    if(i%3 === 0) glow(q, 0, h*0.4, w*0.5, 0x5dff8a, 16, 0.3, 0.7);
+  }
+
+  /* ---------- 바다에서 올라온 촉수 (천천히 휘어져요) ---------- */
+  const TW = new THREE.Group(); TW.userData.keep = true; TW.userData.noMerge = true; TW.visible = false; scene.add(TW);
+  const tents = [];
+  for(let i=0;i<8;i++){
+    const a = i/8*ZC + rand(-0.2,0.2), r = rand(130,230), root = new THREE.Group(); root.position.set(CTH.x + Math.cos(a)*r, -4, CTH.z + Math.sin(a)*r); root.rotation.y = rand(0,6); TW.add(root);
+    const H = rand(60,120), N = 10, segs = []; let par = root;
+    for(let k=0;k<N;k++){ const gseg = new THREE.Group(); gseg.position.y = k ? H/N : 0; par.add(gseg); const w = 7*(1 - k/N*0.82) + 0.8; box(w, H/N + 0.4, w, k%2 ? 0x1c4a3e : 0x16382f, 0, H/N/2, 0, gseg, true); if(k > 1 && k%3 === 0) box(w*0.5, 0.5, 0.5, GREEN, 0, H/N/2, w/2, gseg, true); segs.push(gseg); par = gseg; }
+    tents.push({segs, ph:rand(0,6.28), amp:rand(0.1,0.16)});
+  }
+  keepAll(TW);
+
+  /* ---------- 떠 있는 돌조각 ---------- */
+  const SH = new THREE.Group(); SH.userData.keep = true; SH.userData.noMerge = true; SH.visible = false; scene.add(SH); const shards = [];
+  for(let i=0;i<12;i++){
+    const a = rand(0,ZC), r = rand(70,130), q = new THREE.Group(), w = rand(3,7), h = rand(7,16); q.position.set(CTH.x + Math.cos(a)*r, rand(14,48), CTH.z + Math.sin(a)*r); SH.add(q);
+    box(w, h, w*0.8, i%2 ? 0x24302c : 0x1a2420, 0, 0, 0, q, true); box(w*0.7, h*0.3, w*0.6, 0x14201c, 0, -h*0.6, 0, q, true);
+    for(let k=0;k<2;k++) box(0.25, rand(2,5), 0.08, GREEN, rand(-w*0.3,w*0.3), rand(-h*0.2,h*0.2), w*0.41, q, true);
+    glow(q, 0, -h*0.9, 0, 0x5dff8a, 10, 0.35, 1.2); q.rotation.set(rand(-0.4,0.4), rand(0,6), rand(-0.4,0.4)); shards.push({q, y:q.position.y, ph:rand(0,6.28), sp:rand(0.05,0.15)});
+  }
+  keepAll(SH);
+
+  /* ---------- 섬 위의 불빛: 왕궁 계단 횃불, 성문 창, 안개 ---------- */
+  for(const k of [-1,1]) for(const i of [2,8,14,20]){ const y = (i + 1)*0.5 + 1.3; glow(R, k*10.7, y + 2.2, -30.5 - i, 0x5dff8a, 7, 0.5, 2.4); }
+  for(const k of [-1,1]) for(const y of [8,13,18]) glow(R, k*15, y, -23, 0x5dff8a, 8, 0.4, 1.1);
+  glow(R, 0, 21, -23.5, 0x5dff8a, 14, 0.5, 0.9);
+  for(let i=0;i<10;i++){ const a = rand(0,ZC), r = rand(10,50); glow(R, Math.cos(a)*r, 13, Math.sin(a)*r - 20, 0x2a8a70, 26, 0.09, 0.4); }
+  keepAll(R);
+
+  /* ---------- 하늘: 병든 달 · 폭풍 구름 · 번개 (카메라를 따라다녀요) ---------- */
+  const sky = new THREE.Group(); sky.userData.keep = true; sky.userData.noCull = true; sky.visible = false; scene.add(sky);
+  { const mg = new THREE.Group(); const dx = -0.5, dy = 0.4, dz = -0.77, l = Math.hypot(dx,dy,dz); mg.position.set(dx/l*360, dy/l*360, dz/l*360); mg.rotation.y = Math.atan2(-dx, -dz); sky.add(mg);
+    for(const [sz, c, o, tex, add] of [[380,0x3aff9a,0.14,asgGlowTex,1],[210,0x7affc0,0.26,asgGlowTex,1],[78,0xd8ffe4,1,asgDiscTex,0]]){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color:c, transparent:true, opacity:o, depthWrite:false, fog:false, blending:add ? THREE.AdditiveBlending : THREE.NormalBlending})); sp.scale.set(sz, sz, 1); mg.add(sp); }
+    for(const [cx, cy, cs] of [[-14,8,18],[12,-9,14],[4,16,9]]){ const cr = new THREE.Sprite(new THREE.SpriteMaterial({map:asgDiscTex, color:0x9ad8b0, transparent:true, opacity:0.55, depthWrite:false, fog:false})); cr.position.set(cx, cy, 0.5); cr.scale.set(cs, cs, 1); mg.add(cr); } }
+  for(let i=0;i<46;i++){ const a = rand(0,ZC), e = rand(0.12,0.9), r = 330, s = rand(150,300), sp = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:i%3 ? 0x081c1a : 0x0e2e2a, transparent:true, opacity:rand(0.55,0.85), depthWrite:false, fog:false})); sp.position.set(Math.cos(a)*Math.cos(e)*r, Math.sin(e)*r, Math.sin(a)*Math.cos(e)*r); sp.scale.set(s, s*0.5, 1); sky.add(sp); }
+  const bolt = new THREE.Group(); bolt.visible = false; sky.add(bolt);
+  { const bm = new THREE.MeshBasicMaterial({color:0xcfffe0, fog:false}); let bx = 0, by = 160;
+    for(let i=0;i<9;i++){ const len = rand(18,30), seg = new THREE.Mesh(new THREE.BoxGeometry(2.2, len, 2.2), bm); seg.position.set(bx, by - len/2, 0); seg.rotation.z = rand(-0.5,0.5); bolt.add(seg); bx += Math.sin(seg.rotation.z)*-len; by -= len*0.95; }
+    const bgl = new THREE.Sprite(new THREE.SpriteMaterial({map:asgGlowTex, color:0x7affc0, transparent:true, opacity:0.7, depthWrite:false, fog:false, blending:THREE.AdditiveBlending})); bgl.position.set(0, 80, 0); bgl.scale.set(260, 260, 1); bolt.add(bgl); }
+
+  /* ---------- 떠도는 포자 ---------- */
+  const NS = 420, sP = new Float32Array(NS*3), sV = new Float32Array(NS);
+  for(let i=0;i<NS;i++){ sP[i*3] = CTH.x + rand(-45,45); sP[i*3+1] = rand(0,14); sP[i*3+2] = CTH.z + rand(-45,45); sV[i] = rand(0.4,1.3); }
+  const sG = new THREE.BufferGeometry(); sG.setAttribute('position', new THREE.BufferAttribute(sP, 3));
+  const spores = new THREE.Points(sG, new THREE.PointsMaterial({map:asgGlowTex, color:0x5dffa0, size:0.7, sizeAttenuation:true, transparent:true, opacity:0.8, depthWrite:false, blending:THREE.AdditiveBlending})); spores.frustumCulled = false; spores.visible = false; spores.userData.keep = true; spores.userData.noCull = true; scene.add(spores);
+
+  let tt = 0, nextBolt = rand(4,9), flash = 0;
+  decoTick.push(asgSafe(dt => {
+    const v = on(); sea.visible = TW.visible = SH.visible = sky.visible = spores.visible = v;
+    if(!v){ if(flash > 0){ flash = 0; hemi.intensity = 0.7; } return; }
+    tt += dt; sky.position.copy(camera.position); sea.material.uniforms.uT.value = tt;
+    for(const e of cg) e.s.material.opacity = e.op*(0.7 + 0.3*Math.sin(tt*e.k*2 + e.ph));
+    for(const t of tents) for(let i=0;i<t.segs.length;i++){ const s = t.segs[i]; s.rotation.z = Math.sin(tt*0.55 + t.ph + i*0.4)*t.amp; s.rotation.x = Math.cos(tt*0.4 + t.ph*1.3 + i*0.35)*t.amp*0.8; }
+    for(const s of shards){ s.q.position.y = s.y + Math.sin(tt*0.5 + s.ph)*2.2; s.q.rotation.y += s.sp*dt; }
+    nextBolt -= dt;
+    if(nextBolt <= 0){ nextBolt = rand(6,14); flash = 0.55; const a = rand(0,ZC); bolt.position.set(Math.cos(a)*250, 0, Math.sin(a)*250); bolt.rotation.y = -a + Math.PI/2; bolt.visible = true; }
+    if(flash > 0){ flash -= dt; const k = Math.max(0, flash/0.55); hemi.intensity = 0.7 + (Math.sin(flash*50) > -0.2 ? 0.9*k : 0.2*k); if(flash <= 0){ hemi.intensity = 0.7; bolt.visible = false; } }
+    const a = sG.attributes.position.array;
+    for(let i=0;i<NS;i++){
+      let x = a[i*3] + Math.sin(tt*0.7 + i)*0.5*dt, y = a[i*3+1] + sV[i]*dt, z = a[i*3+2] + Math.cos(tt*0.6 + i*1.3)*0.5*dt;
+      if(y > 14) y -= 14; const dx = x - P.x, dz = z - P.z; if(dx > 45) x -= 90; else if(dx < -45) x += 90; if(dz > 45) z -= 90; else if(dz < -45) z += 90;
+      a[i*3] = x; a[i*3+1] = y; a[i*3+2] = z;
+    }
+    sG.attributes.position.needsUpdate = true;
+  }));
+  setTimeout(() => { try{ mergeStatic(R); }catch(err){ console.warn('cth-merge', err); } }, 1500);
+}catch(err){ console.warn('cth-deco', err); } })();
 
 /* ============ 알프헤임 분위기·맵 꾸미기: 황금빛 노을 숲, 햇살 기둥, 시냇물, 거대한 요정 나무 숲, 빛나는 버섯, 떠 있는 섬, 어둠 요정의 공터 ============ */
 (function(){ try{
