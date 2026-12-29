@@ -18624,6 +18624,27 @@ function buildSeonMap(O, mode){
   edge(0, -7, 8.4, 206); road(0, -7, 7, 206); edge(0, AZ, 150, 7.4); road(0, AZ, 150, 6);
   if(HALL){ road(46, 58, 4, 12); road(-46, 58, 4, 12); road(48, -54, 4, 12); }   // 정자 앞 짧은 길 (큰길 쪽)
   if(HALL){ box(88, 0.1, 4, 0xf4eedc, 0, 0.13, 58, g, true); box(4, 0.1, 112, 0xf4eedc, 48, 0.13, 2, g, true); box(4, 0.1, 62, 0xf4eedc, -46, 0.13, 27, g, true); }
+  // ── 바닥 꾸미기: 풀밭 색 얼룩 타일 · 돌길 포장 · 풀포기와 들꽃 · 섬 가장자리 돌띠 ──
+  { const nz = (x, z) => Math.sin(x*0.085 + 1.3)*Math.cos(z*0.063) + Math.sin((x + z)*0.047)*0.7 + Math.sin(x*0.21)*Math.sin(z*0.19)*0.35;
+    const GR = [0x6eb85c, 0x78c064, 0x82c86e, 0x8cd078, 0x98d884, 0xa4dc8c];
+    for(let x = -75; x < 78; x += 6) for(let z = -111; z < 102; z += 6){
+      const v = nz(x, z), k = Math.max(0, Math.min(GR.length - 1, Math.floor((v + 2)/4*GR.length + rand(-0.6, 0.6))));
+      box(5.9, 0.04, 5.9, GR[k], x + 3, 0.12, z + 3, g, true); }
+    // 돌길 포장: 큰길(남북)과 동서 길에 돌판을 깔아요
+    const slab = (x, z, w, d, i) => box(w, 0.05, d, i % 3 === 0 ? 0xe8e0c8 : i % 3 === 1 ? 0xf6f0de : 0xefe8d2, x, 0.2, z, g, true);
+    let n = 0;
+    for(let z = -108; z < 95; z += 3.6) { slab(-1.75, z + 1.8, 3.1, 3.2, n++); slab(1.75, z + 1.8, 3.1, 3.2, n++ + 1); }
+    for(let x = -76; x < 76; x += 3.6) { if(Math.abs(x) < 5) continue; slab(x + 1.8, AZ - 1.4, 3.2, 2.5, n++); slab(x + 1.8, AZ + 1.4, 3.2, 2.5, n++ + 1); }
+    // 풀포기 · 들꽃 · 작은 돌
+    for(let i=0;i<260;i++){ const x = rand(-75, 75), z = rand(-108, 98); if(Math.abs(x) < 5.2 || Math.abs(z - AZ) < 5 || Math.hypot(x - AX, z - AZ) < 25) continue;
+      const c = [0x4aa04a, 0x56ae54, 0x3a9040][i % 3], h = rand(0.5, 0.9); box(0.12, h, 0.12, c, x, h/2 + 0.1, z, g, true); box(0.12, h*0.8, 0.12, c, x + 0.22, h*0.4 + 0.1, z + 0.1, g, true); box(0.12, h*0.7, 0.12, c, x - 0.2, h*0.35 + 0.1, z - 0.1, g, true); }
+    for(let i=0;i<160;i++){ const x = rand(-75, 75), z = rand(-108, 98); if(Math.abs(x) < 5.2 || Math.abs(z - AZ) < 5 || Math.hypot(x - AX, z - AZ) < 25) continue;
+      box(0.2, 0.2, 0.2, [0xffffff, 0xffe680, 0xffb0d0, 0xc8a8ff][i % 4], x, 0.32, z, g, true); box(0.06, 0.25, 0.06, 0x4aa04a, x, 0.2, z, g, true); }
+    for(let i=0;i<46;i++){ const x = rand(-74, 74), z = rand(-108, 98); if(Math.abs(x) < 5.2 || Math.abs(z - AZ) < 5 || Math.hypot(x - AX, z - AZ) < 25) continue;
+      const w = rand(0.8, 2), d = rand(0.7, 1.6); box(w, 0.2, d, [0x9a948a, 0xb8b2a4, 0x867f76][i % 3], x, 0.2, z, g, true).rotation.y = rand(0, 3); }
+    // 섬 가장자리: 돌띠와 잔디 가림
+    for(const [x, z, w, d] of [[0, -111, 158, 3], [0, 99.5, 158, 3], [-78, -6, 3, 214], [78, -6, 3, 214]]){ box(w, 0.16, d, 0xcfc7b0, x, 0.14, z, g, true); box(w > d ? w : w - 1.4, 0.08, w > d ? d - 1.4 : d, 0xe6dfca, x, 0.22, z, g, true); }
+  }
   // 3. 가운데 광장(전투장): 태극 문양과 돌아가는 팔괘
   const arena = new THREE.Group(); arena.position.set(AX, 0, AZ); g.add(arena);
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(23, 23, 0.2, 48), new THREE.MeshLambertMaterial({color:0xf4eed8})); disc.position.y = 0.2; arena.add(disc);
@@ -18746,7 +18767,7 @@ function buildSeonMap(O, mode){
     const zoneSign = (x, z, ry, text, bg, fg2, h) => { const q = new THREE.Group(); q.position.set(x, 0, z); q.rotation.y = ry; g.add(q);
       for(const s2 of [-1,1]) box(0.5, h || 6, 0.5, 0x6a3a1a, s2*3.4, (h || 6)/2, 0, q, true);
       const sb = signBoard(text, 7.4, 1.3, bg, fg2); sb.position.set(0, (h || 6) + 0.2, 0); q.add(sb); box(8.2, 0.3, 0.5, GDC, 0, (h || 6) - 0.6, 0, q, true); };
-    const patch = (x, z, r, c1, c2) => { box(r*2, 0.05, r*2, c1, x, 0.09, z, g, true); box(r*1.5, 0.05, r*1.5, c2, x + 1, 0.1, z - 1, g, true); };
+    const patch = (x, z, r, c1, c2) => { box(r*2, 0.05, r*2, c1, x, 0.17, z, g, true); box(r*1.5, 0.05, r*1.5, c2, x + 1, 0.18, z - 1, g, true); };
     // 1. 죽순 숲 (동쪽 · 58,-48)
     { const cx = 52, cz = -54; patch(cx, cz, 28, 0x5aa04a, 0x6ab85a);
       for(let i=0;i<18;i++){ const a = i/18*Math.PI*2 + 0.2, r = rand(27.5, 31); bamboo(cx + Math.cos(a)*r, cz + Math.sin(a)*r, 3.4, 3.4, 5); }
