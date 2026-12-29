@@ -6117,12 +6117,74 @@ const DSPAWNS = [[0,-19],[-19,0],[19,0]];
   const beam = new THREE.Mesh(bgeo(1.6,40,1.6), new THREE.MeshBasicMaterial({color:0xffb02e, transparent:true, opacity:0.3, depthWrite:false})); beam.position.set(0,20,0.8); g.add(beam);
 })();
 talkers.push({get name(){ return R3('지하 던전', '지옥 던전', '천상 던전', '별빛 던전'); }, pos:{x:-12, z:-50.5}, range:4.5, get hint(){ return R3('F를 눌러 지하 던전 들어가기 ⚔️', 'F를 눌러 지옥 던전 들어가기 🔥', 'F를 눌러 천상 던전 들어가기 💎', 'F를 눌러 별빛 던전 들어가기 🌌'); }, talk:() => openDungeon()});
+/* ===== 던전 · 수호자 전투장 꾸미기 도구 (바닥 그림 · 벽돌 · 불빛 번짐 · 깃발) ===== */
+function dgMk(size, draw, rx, ry){
+  const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1); t.magFilter = THREE.NearestFilter; t.anisotropy = 4; return t;
+}
+function dgRng(seed){ let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0)/4294967296; }
+let dgGlowV = null;
+function dgGlowSprite(par, x, y, z, col, s, op){
+  if(!dgGlowV){ const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), g = q.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.35,'rgba(255,255,255,0.45)'); g.addColorStop(1,'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0,0,64,64); dgGlowV = new THREE.CanvasTexture(c); }
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:dgGlowV, color:col, transparent:true, opacity:op, depthWrite:false, blending:THREE.AdditiveBlending}));
+  sp.position.set(x, y, z); sp.scale.set(s, s, 1); par.add(sp); return sp;
+}
+// 포장석 바닥: 돌마다 밝기가 다르고 금·이끼·마법진이 들어가요
+function dgFloorTex(base, glow){
+  return dgMk(1024, (x, S) => {
+    const R = dgRng(7), N = 11, T = S/N; x.fillStyle = '#16141c'; x.fillRect(0, 0, S, S);
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++){
+      const px = i*T, py = j*T, b = (R() - 0.5)*30;
+      x.fillStyle = `rgb(${base[0] + b|0},${base[1] + b|0},${base[2] + b + 5|0})`; x.fillRect(px + 2, py + 2, T - 4, T - 4);
+      x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(px + 2, py + 2, T - 4, 3); x.fillRect(px + 2, py + 2, 3, T - 4);
+      x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(px + 2, py + T - 5, T - 4, 3); x.fillRect(px + T - 5, py + 2, 3, T - 4);
+      for(let k=0;k<30;k++){ x.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.09)'; x.fillRect(px + 4 + R()*(T - 10), py + 4 + R()*(T - 10), 3, 3); }
+      if(R() < 0.25){ x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 2; x.beginPath(); let cx = px + R()*T, cy = py + R()*T; x.moveTo(cx, cy); for(let k=0;k<5;k++){ cx += (R() - 0.5)*30; cy += (R() - 0.2)*26; x.lineTo(cx, cy); } x.stroke(); }
+      if(R() < 0.14){ x.fillStyle = 'rgba(70,120,60,0.55)'; for(let k=0;k<9;k++) x.fillRect(px + 3 + R()*20, py + T - 12 - R()*12, 6 + R()*8, 4 + R()*5); }
+    }
+    // 마법진: 이중 원 · 눈금 · 마름모
+    const cx = S/2, cy = S/2; x.strokeStyle = glow; x.shadowColor = glow; x.shadowBlur = 10;
+    for(const [r, w] of [[205, 7], [188, 2], [120, 4]]){ x.lineWidth = w; x.beginPath(); x.arc(cx, cy, r, 0, 6.2832); x.stroke(); }
+    x.lineWidth = 3; for(let k=0;k<24;k++){ const a = k/24*6.2832; x.beginPath(); x.moveTo(cx + Math.cos(a)*190, cy + Math.sin(a)*190); x.lineTo(cx + Math.cos(a)*(k % 2 ? 200 : 204), cy + Math.sin(a)*(k % 2 ? 200 : 204)); x.stroke(); }
+    x.lineWidth = 4; for(const rot of [0, 0.7854]){ x.beginPath(); for(let k=0;k<4;k++){ const a = rot + k*1.5708 + 0.7854; x.lineTo(cx + Math.cos(a)*118, cy + Math.sin(a)*118); } x.closePath(); x.stroke(); }
+    x.shadowBlur = 0; x.lineWidth = 6; x.strokeRect(14, 14, S - 28, S - 28); x.globalAlpha = 0.4; x.lineWidth = 2; x.strokeRect(30, 30, S - 60, S - 60); x.globalAlpha = 1;
+  }, 1, 1);
+}
+function dgBrickTex(base){
+  return dgMk(128, (x, S) => {
+    const R = dgRng(3); x.fillStyle = '#14121a'; x.fillRect(0, 0, S, S);
+    for(let r=0;r<4;r++){ const bh = S/4, off = (r % 2)*S/4; for(let i=-1;i<3;i++){ const bx = i*S/2 + off, b = (R() - 0.5)*22;
+      x.fillStyle = `rgb(${base[0] + b|0},${base[1] + b|0},${base[2] + b + 4|0})`; x.fillRect(bx + 2, r*bh + 2, S/2 - 4, bh - 4);
+      x.fillStyle = 'rgba(255,255,255,0.1)'; x.fillRect(bx + 2, r*bh + 2, S/2 - 4, 2); x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(bx + 2, r*bh + bh - 4, S/2 - 4, 2);
+      for(let k=0;k<5;k++){ x.fillStyle = 'rgba(0,0,0,0.16)'; x.fillRect(bx + 4 + R()*(S/2 - 12), r*bh + 4 + R()*(bh - 10), 3, 2); } } }
+  }, 6, 1);
+}
+function dgBanner(par, x, y, z, ry, clothMat, trim){
+  const q = new THREE.Group(); q.position.set(x, y, z); q.rotation.y = ry; par.add(q);
+  box(2.2, 0.2, 0.25, trim, 0, 4.3, 0, q, true); for(const s of [-1,1]) box(0.3, 0.3, 0.3, trim, s*1.1, 4.3, 0, q, true);
+  box(1.7, 4.0, 0.1, clothMat, 0, 2.2, 0.05, q, true); box(1.7, 0.28, 0.14, trim, 0, 0.3, 0.06, q, true);
+  box(0.85, 0.85, 0.14, trim, 0, 2.6, 0.08, q, true).rotation.z = Math.PI/4; box(0.4, 0.4, 0.16, clothMat, 0, 2.6, 0.1, q, true).rotation.z = Math.PI/4;
+  for(const s of [-0.6, 0, 0.6]) box(0.12, 0.4, 0.12, trim, s, 0.0, 0.06, q, true);
+  return q;
+}
+function dgBrazier(par, x, z, col, glowCol, s){
+  const q = new THREE.Group(); q.position.set(x, 0, z); par.add(q);
+  box(1.3, 0.5, 1.3, 0x3a3644, 0, 0.25, 0, q, true); box(0.8, 1.5, 0.8, 0x4a4656, 0, 1.25, 0, q, true); box(1.9, 0.5, 1.9, 0x2a2632, 0, 2.2, 0, q, true);
+  for(const [a, b] of [[-0.8, 0], [0.8, 0], [0, -0.8], [0, 0.8]]) box(0.25, 0.5, 0.25, 0x2a2632, a, 2.6, b, q, true);
+  const f = box(0.9, 1.3, 0.9, new THREE.MeshBasicMaterial({color:col}), 0, 3.1, 0, q, true); flames.push(f);
+  box(0.5, 0.8, 0.5, new THREE.MeshBasicMaterial({color:0xfff2c0}), 0, 3.0, 0, q, true);
+  return {q, glow:dgGlowSprite(q, 0, 3.4, 0, glowCol, s || 11, 0.55), flame:f};
+}
+const DGDECO = {floorMat:null, bannerMat:null, glows:[], flames:[]};
+
 // 지하 경기장 (지상에서 아주 먼 곳, 어둠에 가려 보이지 않음)
 (function(){
   const X = ARENA.x, Z = ARENA.z, st = 0x6d6878, st2 = 0x524d5c;
   box(48,1,48,st2,X,-0.5,Z,scene);
-  stonePath(X, Z, 44, 44, 0.06);
-  const wall = (x,z,w,d) => { occluders.push(box(w,8,d,st,x,4,z,scene)); addBoxCol(x,z,w,d); };
+  DGDECO.floorMat = new THREE.MeshLambertMaterial({map:dgFloorTex([92,88,108], '#ffb454')});
+  { const fl = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), DGDECO.floorMat); fl.rotation.x = -Math.PI/2; fl.position.set(X, 0.03, Z); fl.receiveShadow = true; scene.add(fl); }
+  const wallMat = new THREE.MeshLambertMaterial({map:dgBrickTex([88,84,104])});
+  const wall = (x,z,w,d) => { occluders.push(box(w,8,d,wallMat,x,4,z,scene)); addBoxCol(x,z,w,d); };
   wall(X, Z-23, 48, 2); wall(X, Z+23, 48, 2); wall(X-23, Z, 2, 48); wall(X+23, Z, 2, 48);
   const cr = [];
   for(let t=-22; t<=22; t+=2){ cr.push([X+t,8.6,Z-23],[X+t,8.6,Z+23],[X-23,8.6,Z+t],[X+23,8.6,Z+t]); }
@@ -6139,6 +6201,19 @@ talkers.push({get name(){ return R3('지하 던전', '지옥 던전', '천상 �
   for(const sx of [-1,1]) box(0.8,5.6,0.8,0xffc93c,X+sx*2.4,2.8,Z+21.6,scene);
   box(5.6,0.8,0.8,0xffc93c,X,5.6,Z+21.6,scene);
   const sb = signBoard('🚪 나가기 (F)', 4, 1, '#fff2b8', '#3b2f5c'); sb.position.set(X,6.8,Z+21.4); sb.rotation.y = Math.PI; scene.add(sb);
+  // ── 꾸미기: 벽 윗단 돌띠 · 깃발 · 화로와 불빛 번짐 · 상자와 항아리 · 뼈 더미 ──
+  DGDECO.bannerMat = new THREE.MeshLambertMaterial({color:0xb8342a});
+  for(const [x,z,ry] of [[X-15,Z-21.8,0],[X-6.5,Z-21.8,0],[X+6.5,Z-21.8,0],[X+15,Z-21.8,0],[X-15,Z+21.8,Math.PI],[X-7.5,Z+21.8,Math.PI],[X+7.5,Z+21.8,Math.PI],[X+15,Z+21.8,Math.PI],
+    [X-21.8,Z-15,Math.PI/2],[X-21.8,Z-6.5,Math.PI/2],[X-21.8,Z+6.5,Math.PI/2],[X-21.8,Z+15,Math.PI/2],[X+21.8,Z-15,-Math.PI/2],[X+21.8,Z-6.5,-Math.PI/2],[X+21.8,Z+6.5,-Math.PI/2],[X+21.8,Z+15,-Math.PI/2]])
+    dgBanner(scene, x, 2.6, z, ry, DGDECO.bannerMat, gm(0xffd23f));
+  for(const t of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const b = dgBrazier(scene, X + t[0]*16.5, Z + t[1]*16.5, 0xff9a2e, 0xffa040, 12); DGDECO.glows.push(b.glow); DGDECO.flames.push(b.flame); }
+  for(const [x,z] of [[X-10,Z-21.8],[X+10,Z-21.8],[X-21.8,Z-10],[X-21.8,Z+10],[X+21.8,Z-10],[X+21.8,Z+10],[X-10,Z+21.8],[X+10,Z+21.8]]) DGDECO.glows.push(dgGlowSprite(scene, x, 5.1, z, 0xffa040, 8, 0.5));
+  box(48.6,0.8,2.6,0x3a3644,X,8.4,Z-23,scene,true); box(48.6,0.8,2.6,0x3a3644,X,8.4,Z+23,scene,true); box(2.6,0.8,48.6,0x3a3644,X-23,8.4,Z,scene,true); box(2.6,0.8,48.6,0x3a3644,X+23,8.4,Z,scene,true);
+  for(const [x,z,ry] of [[X-18,Z-19.5,0.3],[X+18.5,Z-19,-0.4],[X-19,Z+17.5,0.8],[X+17.5,Z+19.5,0.2]]){
+    const q = new THREE.Group(); q.position.set(x, 0, z); q.rotation.y = ry; scene.add(q);
+    box(1.6,1.4,1.6,0x6a4a2a,0,0.7,0,q,true); box(1.7,0.18,1.7,0x3a2a1a,0,1.45,0,q,true); box(1.7,0.12,0.3,0x2a2a32,0,0.7,0.82,q,true); box(1.1,1.1,1.1,0x7a5632,1.5,0.55,0.9,q,true);
+    box(0.8,1.1,0.8,0x7a5632,-1.4,0.55,0.3,q,true); box(0.9,0.2,0.9,0x5a3a1a,-1.4,1.2,0.3,q,true); box(0.8,1.0,0.8,0x5a6a7a,-0.5,0.5,1.8,q,true).rotation.y = 0.5; }
+  for(const [x,z] of [[X-20,Z+4],[X+20,Z-6],[X+4,Z-20.4]]){ box(0.9,0.3,0.5,0xe8e0c8,x,0.15,z,scene,true); box(0.4,0.4,0.4,0xe8e0c8,x + 0.6,0.2,z + 0.3,scene,true); box(0.1,0.1,0.1,0x1a1a1a,x + 0.5,0.25,z + 0.5,scene,true); box(0.1,0.1,0.1,0x1a1a1a,x + 0.7,0.25,z + 0.5,scene,true); }
 })();
 // 던전 몬스터 (미리 만들어 두고 숨겨 둠)
 const dPool = {slime:[], mush:[], pig:[], golem:[]};
@@ -7049,6 +7124,7 @@ function enterDungeon(){
     P.x = ARENA.x; P.z = ARENA.z + 9; P.y = 0; P.vy = 0; P.face = Math.PI; camYaw = 0; camInit = false;
     const bg = R3(0x15111c, 0x1a0606, 0xd8def5, 0x05061a);
     scene.background.setHex(bg); scene.fog.color.setHex(bg); scene.fog.near = 20; scene.fog.far = 75;
+    if(DGDECO.floorMat){ DGDECO.floorMat.color.setHex(R3(0xffffff, 0xff9a80, 0xe8f0ff, 0xa8a0ff)); DGDECO.bannerMat.color.setHex(R3(0xb8342a, 0xff4a1a, 0x5a8aff, 0x7a4aff)); const gc = R3(0xffa040, 0xff5a1a, 0xa0d8ff, 0xb080ff); for(const q of DGDECO.glows) q.material.color.setHex(gc); for(const q of DGDECO.flames) q.material.color.setHex(R3(0xff9a2e, 0xff4a1a, 0x9ad8ff, 0xb08cff)); }
     $('#fade').classList.remove('on');
     toast(`⚔️ ${cfg.name}! 웨이브 3번을 막고 보스를 쓰러뜨려요`, true);
   }, 650);
@@ -14009,6 +14085,49 @@ function renderNorse(){
   }
   $('#invBox').innerHTML = h;
 }
+
+// 비그리드 바닥 · 벽 그림: 그을린 현무암 타일에 용암 균열과 룬 문자, 룬 새긴 돌벽과 방패 줄
+function vigRune(x, cx, cy, sc, R){
+  x.save(); x.translate(cx, cy); x.scale(sc, sc); x.beginPath(); x.moveTo(0, -18); x.lineTo(0, 18);
+  const k = (R()*4)|0;
+  if(k === 0){ x.moveTo(0, -18); x.lineTo(11, -8); x.moveTo(0, -4); x.lineTo(11, 6); }
+  else if(k === 1){ x.moveTo(0, -18); x.lineTo(-11, -8); x.lineTo(0, 2); x.moveTo(0, 2); x.lineTo(11, 14); }
+  else if(k === 2){ x.moveTo(-11, -10); x.lineTo(0, 0); x.lineTo(-11, 10); x.moveTo(0, -8); x.lineTo(11, -18); }
+  else { x.moveTo(-10, -12); x.lineTo(10, 12); x.moveTo(10, -12); x.lineTo(-10, 12); }
+  x.stroke(); x.restore();
+}
+function vigFloorTex(){
+  return dgMk(1024, (x, S) => {
+    const R = dgRng(21), N = 11, T = S/N; x.fillStyle = '#0e0806'; x.fillRect(0, 0, S, S);
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++){
+      const px = i*T, py = j*T, b = (R() - 0.5)*22;
+      x.fillStyle = `rgb(${56 + b|0},${44 + b*0.8|0},${40 + b*0.7|0})`; x.fillRect(px + 2, py + 2, T - 4, T - 4);
+      x.fillStyle = 'rgba(255,200,150,0.09)'; x.fillRect(px + 2, py + 2, T - 4, 3); x.fillRect(px + 2, py + 2, 3, T - 4);
+      x.fillStyle = 'rgba(0,0,0,0.38)'; x.fillRect(px + 2, py + T - 5, T - 4, 3); x.fillRect(px + T - 5, py + 2, 3, T - 4);
+      for(let q=0;q<34;q++){ x.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.25)' : 'rgba(255,140,60,0.1)'; x.fillRect(px + 5 + R()*(T - 12), py + 5 + R()*(T - 12), 3, 3); }
+      if(R() < 0.18){ x.fillStyle = 'rgba(30,20,18,0.8)'; for(let q=0;q<9;q++) x.fillRect(px + 6 + R()*(T - 18), py + 6 + R()*(T - 18), 8 + R()*14, 4 + R()*8); }   // 그을음
+    }
+    x.shadowColor = '#ff6a1f'; x.shadowBlur = 12; x.lineJoin = 'round';
+    for(let q=0;q<26;q++){ let cx = R()*S, cy = R()*S; x.strokeStyle = q % 3 ? '#ff6a1f' : '#ffc83a'; x.lineWidth = q % 3 ? 4 : 2; x.beginPath(); x.moveTo(cx, cy); for(let k=0;k<6;k++){ cx += (R() - 0.5)*90; cy += (R() - 0.5)*90; x.lineTo(cx, cy); } x.stroke(); }
+    const c = S/2; x.strokeStyle = '#ffc83a'; x.lineWidth = 6; x.beginPath(); x.arc(c, c, 205, 0, 6.28); x.stroke(); x.strokeStyle = '#ff6a1f'; x.lineWidth = 3; x.beginPath(); x.arc(c, c, 180, 0, 6.28); x.stroke();
+    x.lineWidth = 4; x.strokeStyle = '#ffd78a'; for(let k=0;k<16;k++){ const a = k/16*6.2832; vigRune(x, c + Math.cos(a)*192, c + Math.sin(a)*192, 0.55, R); }
+    x.strokeStyle = '#ff9a3a'; x.lineWidth = 5; x.beginPath(); for(let k=0;k<3;k++){ const a = -1.5708 + k*2.0944; x.lineTo(c + Math.cos(a)*120, c + Math.sin(a)*120); } x.closePath(); x.stroke();
+    x.beginPath(); for(let k=0;k<3;k++){ const a = 1.5708 + k*2.0944; x.lineTo(c + Math.cos(a)*120, c + Math.sin(a)*120); } x.closePath(); x.stroke();
+    x.beginPath(); x.arc(c, c, 40, 0, 6.28); x.stroke(); x.shadowBlur = 0;
+    x.strokeStyle = 'rgba(255,200,120,0.6)'; x.lineWidth = 4; x.strokeRect(12, 12, S - 24, S - 24);
+  }, 1, 1);
+}
+function vigWallTex(){
+  return dgMk(256, (x, S) => {
+    const R = dgRng(9); x.fillStyle = '#100a08'; x.fillRect(0, 0, S, S);
+    for(let r=0;r<4;r++) for(let i=0;i<4;i++){ const b = (R() - 0.5)*14; x.fillStyle = `rgb(${52 + b|0},${42 + b|0},${38 + b|0})`; x.fillRect(i*64 + 2 + (r % 2)*32, r*64 + 2, 60, 60); }
+    x.fillStyle = 'rgba(255,120,40,0.95)'; x.fillRect(0, 0, S, 6); x.fillRect(0, S - 6, S, 6);
+    x.shadowColor = '#ff6a1f'; x.shadowBlur = 8; x.strokeStyle = '#ffb85a'; x.lineWidth = 4;
+    for(let i=0;i<4;i++) vigRune(x, 32 + i*64, 74, 0.9, R);
+    x.shadowBlur = 0;
+    for(let i=0;i<4;i++){ const cx = 32 + i*64, cy = 180; x.fillStyle = ['#8a2a1a', '#c9a227', '#2a4a7a', '#6a6a72'][i]; x.beginPath(); x.arc(cx, cy, 26, 0, 6.28); x.fill(); x.fillStyle = '#c8c0b0'; x.beginPath(); x.arc(cx, cy, 8, 0, 6.28); x.fill(); x.strokeStyle = '#2a1a10'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, 26, 0, 6.28); x.stroke(); for(let k=0;k<8;k++){ const a = k/8*6.28; x.beginPath(); x.moveTo(cx + Math.cos(a)*8, cy + Math.sin(a)*8); x.lineTo(cx + Math.cos(a)*25, cy + Math.sin(a)*25); x.stroke(); } }
+  }, 6, 1);
+}
 // 비그리드 평원: 라그나로크의 전장 (아스가르드 전투는 모두 여기서)
 let vigArenaG = null;
 function vigArena(){
@@ -14017,17 +14136,32 @@ function vigArena(){
   const ST = [0x2a201c, 0x342822, 0x221a16], DK = 0x14100c, L = gm(0xff6a1f), Y = gm(0xffd23f);
   box(900,1,900,0x140a06,0,-1.6,0,g,true);
   box(46,3,46,0x1e1612,0,-1.5,0,g,true);
-  for(let i=0;i<11;i++) for(let j=0;j<11;j++) box(4.1,0.3,4.1,ST[(i*3 + j) % 3],-20.5 + i*4.1,-0.15,-20.5 + j*4.1,g,true);
-  for(let i=0;i<14;i++){ const c = box(rand(0.14,0.3),0.04,rand(3,8),i%3 ? L : Y,rand(-20,20),0.03,rand(-20,20),g,true); c.rotation.y = Math.random()*Math.PI; }
+  { const fl = new THREE.Mesh(new THREE.PlaneGeometry(45.1, 45.1), new THREE.MeshLambertMaterial({map:vigFloorTex()})); fl.rotation.x = -Math.PI/2; fl.position.set(0, 0.02, 0); fl.receiveShadow = true; g.add(fl); }
+  const vigWallM = new THREE.MeshLambertMaterial({map:vigWallTex()});
   const ring = new THREE.Group(); ring.position.set(0,0.05,-2); g.add(ring);
   for(let i=0;i<24;i++){ const a = i/24*Math.PI*2; box(0.7,0.04,0.7,i%2 ? glowGold : gm(0xff6a1f),Math.cos(a)*9,0,Math.sin(a)*9,ring,true); }
   gateSpin.push({g:ring, axis:'y', speed:0.12});
-  for(const [x,z,w,d] of [[0,-22.6,46,1],[0,22.6,46,1],[-22.6,0,1,46],[22.6,0,1,46]]){ addBoxCol(VIG.x + x, VIG.z + z, w, d); box(w,1.4,d,DK,x,0.7,z,g,true); }
+  for(const [x,z,w,d] of [[0,-22.6,46,1],[0,22.6,46,1],[-22.6,0,1,46],[22.6,0,1,46]]){ addBoxCol(VIG.x + x, VIG.z + z, w, d); box(w,3.4,d,vigWallM,x,1.7,z,g,true); box(w + 0.5,0.5,d + 0.5,0x2a201c,x,3.5,z,g,true); box(w + 0.2,0.2,d + 0.2,0xff6a1f,x,3.85,z,g,true); }
   box(0.8,6,0.8,0x5a5a62,-2.6,3,22.0,g,true); box(0.8,6,0.8,0x5a5a62,2.6,3,22.0,g,true); box(6,0.8,0.8,0x5a5a62,0,6.2,22.0,g,true);
   box(4.4,5.4,0.3,0x0a0806,0,2.7,22.2,g,true); box(4,5,0.1,noFogT(0xffd27a,0.5),0,2.6,21.9,g,true);
   { const xs = signBoard('🚪 나가기 (F)', 3.4, 0.8, '#fff4dc', '#3a1a10'); xs.position.set(0,7.6,21.8); g.add(xs); }
   for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ box(2.6,10,1,0x5a5a62,sx*20,5,sz*20,g,true); for(let i=0;i<4;i++) box(0.5,0.5,0.1,glowGold,sx*20,2 + i*2,sz*20 + 0.52,g,true); flames.push(box(1.6,2.4,1.6,L,sx*20,11.4,sz*20,g,true)); circles.push({x:VIG.x + sx*20, z:VIG.z + sz*20, r:1.6}); }
   for(let i=0;i<16;i++){ const a = i/16*Math.PI*2, r = rand(28,40); const sp = box(0.24,rand(4,7),0.24,0x6a6a72,Math.cos(a)*r,2,Math.sin(a)*r,g,true); sp.rotation.set(rand(-0.5,0.5),0,rand(-0.5,0.5)); box(1.6,1.6,0.2,i%2 ? 0xc9a227 : 0x8a2a1a,Math.cos(a)*r + 1,0.3,Math.sin(a)*r,g,true).rotation.x = -1.4; }
+
+  // ── 꾸미기: 룬 비석 · 까마귀 깃발 · 화덕과 불빛 번짐 · 먼 현무암 탑 ──
+  const VRED = new THREE.MeshLambertMaterial({color:0x8a1a12}), VGOLD = gm(0xc9a227);
+  for(const [x,z,ry] of [[-14,-22,0],[14,-22,0],[0,-22,0],[-22,-13,Math.PI/2],[-22,13,Math.PI/2],[22,-13,-Math.PI/2],[22,13,-Math.PI/2],[-14,22,Math.PI],[14,22,Math.PI]])
+    dgBanner(g, x, 0.7, z + (z < 0 ? 0.6 : z > 0 ? -0.6 : 0) + (Math.abs(x) > 21 ? 0 : 0), ry, VRED, VGOLD);
+  for(const [x,z] of [[-12,-12],[12,-12],[-12,12],[12,12]]){ const b = dgBrazier(g, x, z, 0xff7a22, 0xff7a22, 13); b.q.scale.set(1.1, 1.1, 1.1); circles.push({x:VIG.x + x, z:VIG.z + z, r:1.2}); }
+  for(let i=0;i<6;i++){ const a = i/6*Math.PI*2 + 0.5, R = 15.5, q = new THREE.Group(); q.position.set(Math.cos(a)*R, 0, Math.sin(a)*R); q.rotation.y = -a + Math.PI/2; g.add(q);
+    box(2.2,0.6,1.6,0x2a201c,0,0.3,0,q,true); box(1.7,4.6,0.9,0x4a423e,0,2.9,0,q,true); box(1.4,0.9,0.8,0x5a524e,0,5.55,0,q,true).rotation.z = 0.12;
+    for(let k=0;k<3;k++){ box(0.9,0.12,0.06,glowGold,0,1.8 + k*1.1,0.5,q,true); box(0.12,0.7,0.06,glowGold,(k - 1)*0.3,1.8 + k*1.1,0.5,q,true); }
+    dgGlowSprite(q, 0, 3.2, 0.9, 0xff8a3a, 5.5, 0.4); circles.push({x:VIG.x + Math.cos(a)*R, z:VIG.z + Math.sin(a)*R, r:1.2}); }
+  for(const sx of [-1,1]) for(const sz of [-1,1]) dgGlowSprite(g, sx*20, 11.4, sz*20, 0xff6a1f, 16, 0.55);
+  for(let i=0;i<14;i++){ const a = i/14*Math.PI*2 + 0.2, R = rand(48,70), h = rand(10,26), q = new THREE.Group(); q.position.set(Math.cos(a)*R, 0, Math.sin(a)*R); g.add(q);
+    for(let k=0;k<4;k++) box(rand(2.6,4) - k*0.5, h/4, rand(2.6,4) - k*0.5, k % 2 ? 0x1c1410 : 0x261a14, rand(-0.3,0.3), h/8 + k*h/4, rand(-0.3,0.3), q, true);
+    dgGlowSprite(q, 0, 1.5, 0, 0xff5a1f, 14, 0.4); }
+  dgGlowSprite(g, 0, 0.3, 0, 0xff6a1f, 46, 0.2);
   // 불타는 세계수와 늑대가 삼킨 검은 태양
   const BK = [0x2a1a10, 0x1a100a];
   for(let i=0;i<8;i++) box(20 - i,16,20 - i,BK[i%2],0,8 + i*15,-200,g,true);
@@ -17170,20 +17304,80 @@ function osiTick(dt){
   setTimeout(() => { try{ mergeStatic(O); }catch(err){ console.warn('osi-merge', err); } }, 1500);
 }catch(err){ console.warn('osi-deco', err); } })();
 
+
+// 심판의 방 바닥 · 벽 그림: 검은 현무암 타일에 금 상감, 이집트 글자 띠, 가운데 마아트의 저울
+function osiFloorTex(){
+  return dgMk(1024, (x, S) => {
+    const R = dgRng(11), N = 11, T = S/N; x.fillStyle = '#0c0c14'; x.fillRect(0, 0, S, S);
+    const glyph = (cx, cy, k) => { x.save(); x.translate(cx, cy); x.strokeStyle = x.fillStyle = 'rgba(255,214,90,0.78)'; x.lineWidth = 3;
+      if(k === 0){ x.beginPath(); x.ellipse(0, 0, 22, 10, 0, 0, 6.28); x.stroke(); x.beginPath(); x.arc(0, 0, 5, 0, 6.28); x.fill(); x.beginPath(); x.moveTo(-22, 4); x.lineTo(-30, 18); x.stroke(); x.beginPath(); x.moveTo(0, 10); x.lineTo(0, 22); x.stroke(); }
+      else if(k === 1){ x.beginPath(); x.arc(0, -12, 9, 0, 6.28); x.stroke(); x.fillRect(-3, -4, 6, 30); x.fillRect(-14, 4, 28, 5); }
+      else if(k === 2){ for(let w=0;w<3;w++){ x.beginPath(); x.moveTo(-24, -12 + w*12); for(let q=0;q<=6;q++) x.lineTo(-24 + q*8, -12 + w*12 + (q % 2 ? -5 : 5)); x.stroke(); } }
+      else if(k === 3){ x.beginPath(); x.ellipse(0, 0, 7, 22, 0.3, 0, 6.28); x.stroke(); x.beginPath(); x.moveTo(-6, 20); x.lineTo(8, -22); x.stroke(); }
+      else { x.beginPath(); x.moveTo(-20, 12); x.lineTo(-6, -14); x.lineTo(6, -14); x.lineTo(20, 12); x.closePath(); x.stroke(); x.fillRect(-4, -2, 8, 12); }
+      x.restore(); };
+    for(let j=0;j<N;j++) for(let i=0;i<N;i++){
+      const px = i*T, py = j*T, b = (R() - 0.5)*18, edge = i === 0 || j === 0 || i === N - 1 || j === N - 1;
+      x.fillStyle = `rgb(${34 + b|0},${38 + b|0},${56 + b|0})`; x.fillRect(px + 3, py + 3, T - 6, T - 6);
+      x.fillStyle = 'rgba(255,255,255,0.09)'; x.fillRect(px + 3, py + 3, T - 6, 3); x.fillRect(px + 3, py + 3, 3, T - 6);
+      x.fillStyle = 'rgba(0,0,0,0.35)'; x.fillRect(px + 3, py + T - 6, T - 6, 3); x.fillRect(px + T - 6, py + 3, 3, T - 6);
+      x.strokeStyle = 'rgba(255,200,70,0.55)'; x.lineWidth = 2; x.strokeRect(px + 9, py + 9, T - 18, T - 18);
+      for(let k=0;k<18;k++){ x.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.22)' : 'rgba(160,190,255,0.07)'; x.fillRect(px + 8 + R()*(T - 18), py + 8 + R()*(T - 18), 3, 3); }
+      if(edge) glyph(px + T/2, py + T/2, (i*3 + j*5) % 5);
+    }
+    const c = S/2; x.shadowColor = '#3dff7a'; x.shadowBlur = 14; x.strokeStyle = '#3dff7a'; x.lineWidth = 6; x.beginPath(); x.arc(c, c, 190, 0, 6.28); x.stroke();
+    x.shadowColor = '#ffd23f'; x.strokeStyle = '#ffd23f'; x.lineWidth = 4; x.beginPath(); x.arc(c, c, 172, 0, 6.28); x.stroke(); x.shadowBlur = 0;
+    x.fillStyle = 'rgba(255,214,90,0.9)'; x.fillRect(c - 4, c - 120, 8, 190);
+    x.fillRect(c - 100, c - 112, 200, 6);
+    for(const sd of [-1, 1]){ x.fillRect(c + sd*100 - 2, c - 108, 3, 44); x.beginPath(); x.moveTo(c + sd*100 - 38, c - 64); x.lineTo(c + sd*100 + 38, c - 64); x.lineTo(c + sd*100 + 24, c - 44); x.lineTo(c + sd*100 - 24, c - 44); x.closePath(); x.fill(); }
+    x.beginPath(); x.ellipse(c, c + 100, 18, 40, 0, 0, 6.28); x.fill(); x.fillStyle = '#0c0c14'; x.beginPath(); x.ellipse(c, c + 100, 7, 30, 0, 0, 6.28); x.fill();
+  }, 1, 1);
+}
+function osiWallTex(){
+  return dgMk(256, (x, S) => {
+    const R = dgRng(5); x.fillStyle = '#20202e'; x.fillRect(0, 0, S, S);
+    for(let r=0;r<4;r++) for(let i=0;i<4;i++){ const b = (R() - 0.5)*14; x.fillStyle = `rgb(${46 + b|0},${48 + b|0},${68 + b|0})`; x.fillRect(i*64 + 2 + (r % 2)*32, r*64 + 2, 60, 60); }
+    x.fillStyle = 'rgba(255,200,70,0.95)'; x.fillRect(0, 0, S, 8); x.fillRect(0, S - 8, S, 8);
+    x.fillStyle = 'rgba(61,255,122,0.9)'; x.fillRect(0, 10, S, 3);
+    x.strokeStyle = x.fillStyle = 'rgba(255,214,90,0.85)'; x.lineWidth = 4;
+    for(let i=0;i<4;i++){ const cx = 32 + i*64, cy = S/2;
+      if(i % 4 === 0){ x.beginPath(); x.ellipse(cx, cy, 20, 9, 0, 0, 6.28); x.stroke(); x.beginPath(); x.arc(cx, cy, 4, 0, 6.28); x.fill(); }
+      else if(i % 4 === 1){ x.beginPath(); x.arc(cx, cy - 12, 8, 0, 6.28); x.stroke(); x.fillRect(cx - 3, cy - 4, 6, 28); x.fillRect(cx - 13, cy + 2, 26, 5); }
+      else if(i % 4 === 2){ for(let w=0;w<3;w++){ x.beginPath(); x.moveTo(cx - 20, cy - 10 + w*10); for(let q=0;q<=5;q++) x.lineTo(cx - 20 + q*8, cy - 10 + w*10 + (q % 2 ? -4 : 4)); x.stroke(); } }
+      else { x.beginPath(); x.ellipse(cx, cy, 7, 22, 0.3, 0, 6.28); x.stroke(); } }
+  }, 6, 1);
+}
 // 수호자 전투장: 초록 불꽃이 타는 심판의 방
 let osiArenaG = null;
 function osiArena(){
   if(osiArenaG) return osiArenaG;
   const g = new THREE.Group(); g.position.set(OSIA.x, 0, OSIA.z); scene.add(g); osiArenaG = g;
   const T = [0x22222e, 0x2a2a3a, 0x1c1c28], GRN = gm(0x3dff7a), GAU = gm(0xffd23f);
+  const osiWallM = new THREE.MeshLambertMaterial({map:osiWallTex()});
   box(300,1,300,0x0a0a14,0,-0.5,0,g,true);
-  for(let i=0;i<11;i++) for(let j=0;j<11;j++) box(4.1,0.3,4.1,T[(i*3 + j) % 3],-20.5 + i*4.1,0,-20.5 + j*4.1,g,true);
+  { const fl = new THREE.Mesh(new THREE.PlaneGeometry(45.1, 45.1), new THREE.MeshLambertMaterial({map:osiFloorTex()})); fl.rotation.x = -Math.PI/2; fl.position.set(0, 0.02, 0); fl.receiveShadow = true; g.add(fl); }
   const ring = new THREE.Group(); ring.position.set(0,0.2,-2); g.add(ring);
   for(let i=0;i<32;i++){ const a = i/32*Math.PI*2; box(0.6,0.04,0.6,i%2 ? GRN : GAU,Math.cos(a)*9,0,Math.sin(a)*9,ring,true); }
   gateSpin.push({g:ring, axis:'y', speed:-0.1});
-  for(const [x,z,w,d] of [[0,-22.6,46,1],[0,22.6,46,1],[-22.6,0,1,46],[22.6,0,1,46]]){ addBoxCol(OSIA.x + x, OSIA.z + z, w, d); box(w,2.2,d,0x2a2a3a,x,1.1,z,g,true); box(w + 0.2,0.24,d + 0.2,0x3dff7a,x,2.3,z,g,true); }
+  for(const [x,z,w,d] of [[0,-22.6,46,1],[0,22.6,46,1],[-22.6,0,1,46],[22.6,0,1,46]]){ addBoxCol(OSIA.x + x, OSIA.z + z, w, d); box(w,3.6,d,osiWallM,x,1.8,z,g,true); box(w + 0.2,0.24,d + 0.2,0x3dff7a,x,3.7,z,g,true); box(w + 0.5,0.4,d + 0.5,0x2a2a3a,x,3.4,z,g,true); }
   for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ box(2.6,5,2.6,0x3a3a50,sx*19,2.5,sz*19,g,true); box(3.4,1,3.4,0x2a6a4a,sx*19,5.2,sz*19,g,true); flames.push(box(1.2,1.8,1.2,GRN,sx*19,3,sz*19 + (sz < 0 ? 1.6 : -1.6),g,true)); circles.push({x:OSIA.x + sx*19, z:OSIA.z + sz*19, r:1.6}); }
   const sc = new THREE.Group(); sc.position.set(0,0,-30); g.add(sc); box(0.6,10,0.6,0xffc93c,0,5,0,sc,true); box(10,0.5,0.5,0xffc93c,0,10,0,sc,true); for(const s of [-1,1]){ box(0.1,3,0.1,0xffc93c,s*4.8,8.5,0,sc,true); box(2.4,0.3,2.4,0xffc93c,s*4.8,7,0,sc,true); }
+
+  // ── 꾸미기: 자칼 석상 · 이집트 깃발 · 벽 횃불 · 먼 오벨리스크와 불빛 번짐 ──
+  const GRNB = new THREE.MeshLambertMaterial({color:0x1a8a4a}), GOLDM = gm(0xffd23f);
+  for(const [x,z,ry] of [[-9,-21,0],[9,-21,0],[-21,-9,Math.PI/2],[-21,9,Math.PI/2],[21,-9,-Math.PI/2],[21,9,-Math.PI/2]]){
+    const q = new THREE.Group(); q.position.set(x, 0, z); q.rotation.y = ry; g.add(q);
+    box(2.4,1.2,2.4,0x2a2a3a,0,0.6,0,q,true); box(2.7,0.3,2.7,0x3a3a50,0,1.3,0,q,true); box(1.2,2.4,0.9,0x161620,0,2.7,0,q,true); box(1.5,0.4,1.0,GOLDM,0,3.7,0.0,q,true);
+    box(0.9,1.0,1.1,0x161620,0,4.5,0.2,q,true); box(0.46,0.42,0.9,0x161620,0,4.35,1.05,q,true); box(0.5,0.12,0.12,GOLDM,0,4.2,1.5,q,true);
+    for(const k of [-1,1]){ box(0.22,1.0,0.2,0x161620,k*0.32,5.4,0.0,q,true); box(0.2,0.12,0.1,gm(0x3dff7a),k*0.24,4.7,0.7,q,true); box(0.2,0.8,0.2,GOLDM,k*0.62,2.7,0.2,q,true); }
+    dgGlowSprite(q, 0, 4.6, 1.0, 0x3dff7a, 3.2, 0.35); }
+  for(const [x,z,ry] of [[-15,-22,0],[15,-22,0],[0,-22,0],[-22,-16,Math.PI/2],[-22,16,Math.PI/2],[22,-16,-Math.PI/2],[22,16,-Math.PI/2],[-15,22,Math.PI],[15,22,Math.PI]])
+    dgBanner(g, x, 0.9, z + (z < 0 ? 0.55 : z > 0 ? -0.55 : 0) + 0, ry, GRNB, GOLDM);
+  for(const [x,z] of [[-5,-21.8],[5,-21.8],[-21.8,0],[21.8,0],[-9,21.8],[9,21.8]]){ box(0.5,0.9,0.5,0x3a3a50,x,3.0,z + (z < 0 ? 0.5 : z > 0 ? -0.5 : 0),g,true); flames.push(box(0.5,0.9,0.5,GRN,x,3.8,z + (z < 0 ? 0.5 : z > 0 ? -0.5 : 0),g,true)); dgGlowSprite(g, x, 3.8, z + (z < 0 ? 1.2 : z > 0 ? -1.2 : 0), 0x3dff7a, 7, 0.5); }
+  for(let i=0;i<12;i++){ const a = i/12*Math.PI*2 + 0.26, R = 36, q = new THREE.Group(); q.position.set(Math.cos(a)*R, 0, Math.sin(a)*R); g.add(q);
+    box(3,1.2,3,0x2a2a3a,0,0.6,0,q,true); box(2,13,2,0x20202e,0,7.7,0,q,true); box(2.3,0.5,2.3,GOLDM,0,9,0,q,true); box(2.3,0.5,2.3,GOLDM,0,13,0,q,true); box(1.4,1.4,1.4,0x3a3a50,0,14.8,0,q,true); box(0.8,1.4,0.8,GOLDM,0,16,0,q,true);
+    flames.push(box(0.9,1.2,0.9,GRN,0,17.2,0,q,true)); dgGlowSprite(q, 0, 17.2, 0, 0x3dff7a, 12, 0.5); }
+  dgGlowSprite(g, 0, 0.3, 0, 0x3dff7a, 40, 0.18);
   box(4.4,5.4,0.3,0x0a0806,0,2.7,22.0,g,true); box(4,5,0.1,noFogT(0x9ab0ff,0.45),0,2.6,21.8,g,true);
   const xs = signBoard('🚪 나가기 (F)', 3, 0.8, '#e8fff0', '#0a1a10'); xs.position.set(0,6.4,21.6); g.add(xs);
   keepAll(g);
