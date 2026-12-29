@@ -878,7 +878,8 @@ function textTex(text, w, h, bg, fg){
     const label = hl || text, BG = hl && bg ? R3(bg, '#3b1f2b', '#ffffff', '#0d1030') : bg, FG = hl && bg ? R3(fg, '#ff8a5c', '#d4a017', '#9fd8ff') : fg;
     x.clearRect(0,0,w,h);
     if(BG){ x.fillStyle = BG; x.fillRect(0,0,w,h); x.strokeStyle = '#3b2f5c'; x.lineWidth = 14; x.strokeRect(7,7,w-14,h-14); }
-    x.font = `${Math.floor(h*0.5)}px Jua, 'Malgun Gothic', sans-serif`;
+    let fs = Math.floor(h*0.5); x.font = `${fs}px Jua, 'Malgun Gothic', sans-serif`;
+    { const maxW = w - 56, mw = x.measureText(label).width; if(mw > maxW){ fs = Math.max(12, Math.floor(fs*maxW/mw)); x.font = `${fs}px Jua, 'Malgun Gothic', sans-serif`; } }   // 긴 글씨는 칸에 맞게 줄여요
     x.textAlign = 'center'; x.textBaseline = 'middle';
     if(!BG){ x.lineWidth = h*0.14; x.strokeStyle = '#3b2f5c'; x.lineJoin = 'round'; x.strokeText(label, w/2, h/2+4); }
     x.fillStyle = FG; x.fillText(label, w/2, h/2+4);
@@ -18126,6 +18127,13 @@ HERO_ART.seon_indra = {kind:'tank', a:0xffd86a, t:0xffffff, p:0x5a3ab0, cape:0xb
 HERO_ART.seon_sol = {kind:'tank', thin:0.9, a:0xc8d0e0, t:SKG, p:0x4a5a8a, cape:0x4a6ab0, eye:0xfff0a0, dress({b, arms}){
   box(1.2,0.5,1.1,0xc8d0e0,0,6.15,0,b); for(let i=0;i<3;i++) box(0.14,0.5,0.14,0xb8342a,-0.3 + i*0.3,6.6,0,b,true);
   const h = godHold(arms[1]); box(0.16,4.2,0.16,0x6a3a1a,0,2,0,h,true); tilt(box(0.34,1.1,0.1,0xe8ecf4,0,4.6,0,h,true),0,0,0);
+  box(0.5,0.12,0.5,0xb8342a,0,3.7,0,h,true); for(let i=0;i<5;i++) box(0.06,0.7 - i*0.05,0.06,0xb8342a,-0.16 + i*0.08,3.3,0.1,h,true);   // 창 술
+  // 투구: 깃털 · 챙 · 볼 가리개 / 어깨 갑옷 / 가슴판 / 방패
+  box(1.3,0.18,1.2,0x8a98b4,0,5.95,0,b,true); box(0.14,0.7,1.1,0xffd23f,0,6.75,0,b,true); box(1.2,0.36,0.2,0x8a98b4,0,5.55,0.62,b,true);
+  for(const k of [-1,1]){ box(0.2,0.9,0.9,0x8a98b4,k*0.7,5.55,0,b,true); box(0.2,0.3,0.1,0xffe680,k*0.3,5.9,0.64,b,true); }
+  for(const a of arms){ box(0.95,0.34,0.95,0xffd23f,0,0.15,0,a,true); box(0.8,0.2,0.8,0x8a98b4,0,0.38,0,a,true); }
+  box(1.5,0.2,0.9,0xffd23f,0,3.6,0.45,b,true); box(0.5,0.5,0.1,0xb8342a,0,4.2,0.52,b,true); box(0.2,0.2,0.1,0xffd23f,0,4.2,0.58,b,true); box(1.5,0.2,0.9,0xffd23f,0,3.0,0.45,b,true);
+  const sh = new THREE.Group(); sh.position.set(-0.4,-1.4,0.7); arms[0].add(sh); box(0.16,1.8,1.4,0x4a6ab0,0,0,0,sh,true); box(0.2,1.5,1.1,0xe8ecf4,0,0,0,sh,true); box(0.24,0.7,0.5,0xffd23f,0,0,0,sh,true); box(0.26,0.3,0.3,0xb8342a,0,0,0,sh,true);
 }};
 // ── 선계 신들을 진짜 신답게: 여러 얼굴 · 여러 팔 · 거대한 후광과 빛살 · 발밑의 기운 ──
 function sFace(b, x, y, z, ry, skin, eyeMat, scl, angry){
@@ -18263,19 +18271,45 @@ const SEON_BOSS = {
 for(const k of SEON_BOSS_KEYS){ const n = SEON_BOSS[k]; n.key = k; n.seon = true; n.build = () => buildHero({id:n.id}); n.spk = {name:n.name, title:n.title, por:n.icon}; TOWER_MODELS['nem_' + n.id] = n.build; }
 // ── 선계 사냥터 몬스터: 죽순 요괴 · 반도 원숭이 · 천병 ──
 function buildSeonBamboo(){
-  const q = nemQuad({body:0x4aa860, leg:0x2a7a40, foot:0x1a5a2a, len:2.4, w:1.7, ht:1.5, lh:0.9}), b = q.b;
-  for(let i=0;i<5;i++) box(1.3 - i*0.22,0.6,1.3 - i*0.22,i%2 ? 0x66c07a : 0x3a9a50,0,q.top + 0.3 + i*0.55,-0.2,b,true);
-  box(0.12,0.9,0.12,0x2a7a40,0,q.top + 3.1,-0.2,b,true);
-  for(const k of [-1,1]){ box(0.28,0.28,0.1,gm(0xffe680),k*0.38,q.top - 0.3,1.25,b,true); box(0.14,0.5,0.14,0x66c07a,k*0.8,q.top + 0.5,0.5,b,true); }
-  box(0.7,0.18,0.1,0x1a3a20,0,q.top - 0.7,1.25,b,true);
-  keepAll(q.g); return {g:q.g, body:b, radius:1.2, h:q.top + 3.4, legs:q.legs, arms:[]};
+  // 죽순 요괴: 대나무 마디 몸통 + 죽순 껍질 모자 + 대잎 갈기 + 뿌리 발
+  const q = nemQuad({body:0x3f9a54, leg:0x6a4a2a, foot:0x4a3018, len:2.6, w:1.9, ht:1.7, lh:0.95}), b = q.b, G1 = 0x3f9a54, G2 = 0x2a7a40, G3 = 0x7acf86, HUSK = 0xc9a46a, HUSK2 = 0x9a7a44, EYE = gm(0xfff07a);
+  for(const z of [-0.95,-0.3,0.35,0.95]) box(2.0,0.22,0.24,G2,0,q.top - 0.85,z,b,true);          // 대나무 마디
+  box(1.5,0.12,2.3,G3,0,q.top + 0.04,0,b,true);                                                     // 등 윗면 밝은 줄
+  // 죽순 껍질 모자: 겹겹이 쌓인 뾰족한 껍질
+  for(let i=0;i<6;i++){ const w = 1.5 - i*0.22; box(w,0.55,w*0.92,i % 2 ? HUSK : HUSK2,0,q.top + 0.28 + i*0.5,-0.15,b,true); box(w*0.4,0.18,w*0.9 + 0.1,G2,0,q.top + 0.2 + i*0.5,-0.15,b,true); }
+  box(0.12,0.7,0.12,G2,0,q.top + 3.35,-0.15,b,true);
+  for(const [x,z,r] of [[-0.9,-0.9,0.7],[0.9,-0.8,-0.7],[-0.8,0.2,0.9],[0.85,0.3,-0.9]]) for(let k=0;k<3;k++) tilt(box(0.14,1.4,0.5,k % 2 ? G3 : G1,x,q.top + 0.7 + k*0.15,z + k*0.12,b,true),0.3 - k*0.25,0,r);   // 대잎
+  // 얼굴: 성난 눈, 송곳니, 볼 얼룩
+  const fz = 1.31;
+  for(const k of [-1,1]){ box(0.5,0.34,0.1,EYE,k*0.55,q.top - 0.35,fz,b,true); box(0.16,0.3,0.12,0x10301a,k*0.55,q.top - 0.35,fz + 0.02,b,true); tilt(box(0.64,0.14,0.1,0x1a3a20,k*0.55,q.top - 0.05,fz,b,true),0,0,k*-0.35); box(0.3,0.2,0.08,0xff9a8a,k*0.95,q.top - 0.8,fz,b,true); }
+  box(1.1,0.34,0.1,0x1a2a18,0,q.top - 0.95,fz,b,true); for(const k of [-1,1]) box(0.14,0.3,0.1,0xffffff,k*0.35,q.top - 1.1,fz + 0.02,b,true);
+  box(0.3,0.3,0.12,0x2a7a40,0,q.top - 0.62,fz + 0.02,b,true);
+  // 옆구리 대나무 팔 · 뿌리 수염
+  for(const k of [-1,1]){ tilt(box(0.26,1.3,0.26,G1,k*1.15,q.top - 0.9,0.5,b,true),0.5,0,k*0.5); box(0.34,0.14,0.34,G2,k*1.4,q.top - 1.1,0.75,b,true); tilt(box(0.12,0.6,0.12,HUSK2,k*1.55,q.top - 1.6,0.95,b,true),0.7,0,k*0.2); }
+  for(let i=0;i<8;i++) tilt(box(0.1,0.7,0.1,HUSK2,-0.95 + i*0.27,0.55,-1.35,b,true),0.5,0,0);
+  box(0.9,0.5,0.7,0x7acf86,0.3,q.top + 0.2,0.6,b,true);   // 새순
+  keepAll(q.g); return {g:q.g, body:b, radius:1.3, h:q.top + 4.2, legs:q.legs, arms:[]};
 }
 function buildSeonMonkey(){
-  const q = nemQuad({body:0xb08850, leg:0x8a6a3a, foot:0x6a4a22, len:2.0, w:1.5, ht:1.4, lh:1.0}), b = q.b;
-  box(1.2,1.0,1.1,0xb08850,0,q.top + 0.3,1.5,b); box(0.9,0.6,0.5,0xf0d8b0,0,q.top + 0.2,2.0,b,true); for(const k of [-1,1]){ box(0.3,0.3,0.14,0xf0d8b0,k*0.7,q.top + 0.5,1.4,b,true); box(0.16,0.16,0.08,0x2a1a10,k*0.28,q.top + 0.5,2.06,b,true); }
-  for(let i=0;i<6;i++) tilt(box(0.3,0.3,0.7,0xb08850,0,q.top + 0.2 + i*0.18,-1.2 - i*0.5,b,true),-0.4 - i*0.12,0,0);
-  box(0.8,0.8,0.8,0xff9ab8,0.6,q.top + 0.9,0.2,b,true); box(0.28,0.2,0.1,0x4aa860,0.8,q.top + 1.4,0.2,b,true);
-  keepAll(q.g); return {g:q.g, body:b, radius:1.2, h:q.top + 1.8, legs:q.legs, arms:[]};
+  // 반도 원숭이: 황금빛 털 · 하얀 얼굴 가면 · 복숭아를 껴안은 장난꾸러기
+  const q = nemQuad({body:0xb98a4c, leg:0x8a6232, foot:0x5a3c1a, len:2.1, w:1.6, ht:1.45, lh:1.05}), b = q.b, FUR = 0xb98a4c, FUR2 = 0xd8aa66, FUR3 = 0x8a6232, SKIN = 0xf2d6b0, PEACH = 0xff9ab8, EYE = 0x2a1a10;
+  box(1.35,0.5,1.7,FUR2,0,q.top - 0.2,0.05,b,true);                                                        // 배 쪽 밝은 털
+  for(let i=0;i<9;i++) tilt(box(0.2,0.55,0.2,i % 2 ? FUR3 : FUR2,-0.6 + (i % 5)*0.3,q.top + 0.18,-0.85 + Math.floor(i/5)*0.9,b,true),0.3,0,(i % 3 - 1)*0.3);   // 등 털 뭉치
+  // 머리
+  const hz = 1.55, hy = q.top + 0.25;
+  box(1.25,1.1,1.1,FUR,0,hy,hz,b); box(0.95,0.7,0.34,SKIN,0,hy - 0.12,hz + 0.5,b,true);
+  box(1.3,0.28,1.15,FUR3,0,hy + 0.62,hz - 0.05,b,true);                                                      // 이마 털
+  for(const k of [-1,1]){ box(0.44,0.44,0.16,SKIN,k*0.75,hy + 0.1,hz - 0.1,b,true); box(0.24,0.24,0.1,PEACH,k*0.75,hy + 0.1,hz - 0.02,b,true);   // 둥근 귀
+    box(0.24,0.28,0.08,0xffffff,k*0.3,hy + 0.2,hz + 0.68,b,true); box(0.12,0.16,0.08,EYE,k*0.3,hy + 0.18,hz + 0.73,b,true); tilt(box(0.34,0.08,0.06,FUR3,k*0.3,hy + 0.46,hz + 0.68,b,true),0,0,k*-0.3); }
+  box(0.3,0.16,0.1,0x6a4a2a,0,hy - 0.05,hz + 0.7,b,true); box(0.5,0.12,0.08,0x5a1a1a,0,hy - 0.3,hz + 0.7,b,true); for(const k of [-1,1]) box(0.08,0.14,0.06,0xffffff,k*0.14,hy - 0.38,hz + 0.72,b,true);
+  // 복숭아 머리띠(잎 두 장)와 훔친 복숭아
+  box(1.3,0.14,1.18,PEACH,0,hy + 0.46,hz - 0.04,b,true); for(const k of [-1,1]) tilt(box(0.5,0.1,0.26,0x4aa860,k*0.45,hy + 0.7,hz - 0.04,b,true),0,0,k*0.5);
+  const px = 0.35, py = q.top - 0.25, pz = 1.25; box(0.95,0.95,0.95,PEACH,px,py,pz,b,true); box(0.7,0.7,0.98,0xffc0d4,px - 0.05,py + 0.1,pz,b,true); box(0.12,0.28,0.12,0x6a4a2a,px,py + 0.6,pz,b,true); tilt(box(0.4,0.08,0.22,0x4aa860,px + 0.22,py + 0.62,pz,b,true),0,0,0.4);
+  // 앞발 + 꼬리
+  for(const k of [-1,1]){ box(0.34,0.9,0.34,FUR,k*0.78,q.top - 0.5,1.0,b,true); box(0.4,0.3,0.4,SKIN,k*0.7,q.top - 0.95,1.12,b,true); }
+  for(let i=0;i<8;i++){ const a = i*0.45; tilt(box(0.3,0.3,0.7,i > 5 ? FUR3 : FUR,0,q.top + 0.1 + Math.sin(a)*0.9 + i*0.1,-1.15 - Math.cos(a*0.8)*0.5 - i*0.32,b,true),-0.2 - i*0.14,0,0); }
+  box(0.36,0.36,0.4,FUR2,0,q.top + 2.45,-3.0,b,true);
+  keepAll(q.g); return {g:q.g, body:b, radius:1.25, h:q.top + 2.2, legs:q.legs, arms:[]};
 }
 function buildSeonSoldier(){ return buildHero({id:'seon_sol'}); }
 const SEON_DEF = {
