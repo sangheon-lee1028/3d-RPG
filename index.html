@@ -18598,6 +18598,89 @@ function cullFar(){
 }
 function restoreCull(){ if(!cullList) return; for(const e of cullList) if(!e.on){ e.on = true; scene.add(e.g); } if(typeof monsters !== 'undefined') for(const m of monsters) if(m.culled){ m.culled = false; scene.add(m.g); if(m.bar) scene.add(m.bar); } }   // 세계 색을 바꿀 땐 전부 붙여요
 function seonSkip(){ return seonNpcs.map(o => o.g).concat(seonPeachG || [], seonDog.g ? [seonDog.g] : []); }
+/* ===== 선계 바닥 그림: 풀밭·돌길·사냥터·가장자리를 한 장의 큰 그림으로 그려서 깔아요 ===== */
+function seonFloorTex(mode, RR, zones, aprons, trails){
+  const S = 2048, UX = S/216, X0 = -108, Z0 = -114, AZ0 = -10;
+  const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  const tx = v => (v - X0)*UX, tz = v => (v - Z0)*UX, KS = mode === 'town' ? 17 : 91;
+  const hh = (i, j, k) => { let h = Math.imul(i|0, 374761393) + Math.imul(j|0, 668265263) + Math.imul(k + KS, 2246822519|0); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0)/4294967296; };
+  const sm = t => t*t*(3 - 2*t);
+  const vn = (u, v, k) => { const i = Math.floor(u), j = Math.floor(v), fu = sm(u - i), fv = sm(v - j), a = hh(i, j, k), b = hh(i + 1, j, k), c2 = hh(i, j + 1, k), d2 = hh(i + 1, j + 1, k); return a + (b - a)*fu + (c2 - a)*fv + (a - b - c2 + d2)*fu*fv; };
+  let sd = KS*7919 + 13; const rnd = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0)/4294967296;
+  const col = (r, g, b) => `rgb(${r|0},${g|0},${b|0})`, P = (px, py, w, h, cc) => { x.fillStyle = cc; x.fillRect(px|0, py|0, w, h); };
+  const wxr = () => -79 + rnd()*158, wzr = () => -113 + rnd()*214;
+  // 1. 바탕: 옥빛 풀밭을 큰 얼룩·중간 얼룩·작은 얼룩으로 겹쳐 일곱 단계 초록으로 칠해요
+  const PAL = [[70,142,64],[80,155,72],[92,168,82],[104,180,92],[118,192,104],[134,205,118],[152,217,134]];
+  const img = x.createImageData(S, S), d = img.data;
+  for(let cy = 0; cy < S; cy += 2) for(let cx = 0; cx < S; cx += 2){
+    const u = cx/UX + X0, v = cy/UX + Z0;
+    let n = vn(u*0.042, v*0.042, 1)*0.5 + vn(u*0.12, v*0.12, 2)*0.3 + vn(u*0.4, v*0.4, 3)*0.2;
+    n = n*1.3 - 0.12 + (hh(cx, cy, 5) - 0.5)*0.1;
+    const p = PAL[Math.max(0, Math.min(6, Math.floor(n*7)))];
+    for(let yy = 0; yy < 2; yy++) for(let xx = 0; xx < 2; xx++){ const o = ((cy + yy)*S + cx + xx)*4; d[o] = p[0]; d[o+1] = p[1]; d[o+2] = p[2]; d[o+3] = 255; }
+  }
+  x.putImageData(img, 0, 0);
+  // 2. 사냥터 바닥 (죽순 숲 · 반도 숲 · 천병 주둔지)
+  for(const [zx, zz, zr, kind] of zones){
+    const B = 3, xa = Math.floor(tx(zx - zr - 4)/B)*B, xb = tx(zx + zr + 4), ya = Math.floor(tz(zz - zr - 4)/B)*B, yb = tz(zz + zr + 4);
+    for(let py = ya; py < yb; py += B) for(let px = xa; px < xb; px += B){
+      const wx = px/UX + X0, wz = py/UX + Z0, dd = Math.hypot(wx - zx, wz - zz), edge = zr + 1 + (vn(wx*0.3, wz*0.3, 7) - 0.5)*6;
+      if(dd > edge || (dd > edge - 3 && hh(px, py, 11) < 0.55)) continue;
+      const t = hh(px, py, 9); let q;
+      if(kind === 'bamboo') q = t < 0.33 ? [56,126,64] : t < 0.66 ? [66,140,74] : [78,152,84];
+      else if(kind === 'peach') q = t < 0.33 ? [138,206,126] : t < 0.66 ? [150,216,140] : [164,224,154];
+      else q = t < 0.25 ? [200,192,168] : t < 0.5 ? [188,180,156] : t < 0.75 ? [174,166,144] : [210,202,180];
+      P(px, py, B, B, col(q[0], q[1], q[2]));
+    }
+    const inC = () => { const a = rnd()*6.283, r = Math.sqrt(rnd())*(zr - 1); return [zx + Math.cos(a)*r, zz + Math.sin(a)*r]; };
+    if(kind === 'bamboo'){ for(let i=0;i<650;i++){ const [wx, wz] = inC(); P(tx(wx), tz(wz), rnd() < 0.5 ? 6 : 1, rnd() < 0.5 ? 1 : 6, rnd() < 0.5 ? '#bccd62' : '#8aa83e'); }
+      for(let i=0;i<160;i++){ const [wx, wz] = inC(); P(tx(wx), tz(wz), 3, 2, '#2e6a3a'); } }
+    else if(kind === 'peach'){ for(let i=0;i<520;i++){ const [wx, wz] = inC(); P(tx(wx), tz(wz), 2, 2, i % 3 ? '#ffb4d0' : '#fff2f8'); }
+      for(let i=0;i<40;i++){ const [wx, wz] = inC(); P(tx(wx), tz(wz), 4, 4, '#ffd0e2'); P(tx(wx) + 1, tz(wz) + 1, 2, 2, '#ff8ab0'); } }
+    else { for(let i=0;i<420;i++){ const [wx, wz] = inC(); P(tx(wx), tz(wz), 2, 2, i % 2 ? '#8a8676' : '#e0dac4'); }
+      for(const off of [-1.6, 1.6]) for(let i=0;i<90;i++){ const wx = zx - zr + 2 + i*(zr*2 - 4)/90, wz = zz + off + Math.sin(i*0.15)*2.5; if(Math.hypot(wx - zx, wz - zz) < zr - 1) P(tx(wx), tz(wz), 3, 2, '#948c74'); } }
+  }
+  // 3. 풀 디테일: 풀잎 · 풀포기 · 클로버 · 들꽃 무더기 · 조약돌
+  for(let i=0;i<16000;i++){ const px = tx(wxr()), py = tz(wzr()); P(px, py, 1, 3 + (rnd()*3|0), rnd() < 0.5 ? '#3f8a40' : '#b4e898'); }
+  for(let i=0;i<1800;i++){ const px = tx(wxr()), py = tz(wzr()); const cc = i % 2 ? '#3a8238' : '#4a9444'; P(px, py, 1, 5, cc); P(px - 2, py + 1, 1, 4, cc); P(px + 2, py + 1, 1, 4, cc); }
+  for(let i=0;i<1400;i++){ const px = tx(wxr()), py = tz(wzr()); P(px, py, 4, 3, 'rgba(52,120,52,0.55)'); P(px + 1, py - 1, 2, 1, 'rgba(52,120,52,0.55)'); }
+  for(let i=0;i<120;i++){ const cx0 = wxr(), cz0 = wzr(), fc = [['#ffffff', '#ffe680'], ['#ffd0e2', '#ff8ab0'], ['#e0ccff', '#a07ae8'], ['#fff0a0', '#e8a820']][i % 4];
+    for(let k=0;k<5 + (rnd()*5|0);k++){ const px = tx(cx0 + (rnd() - 0.5)*5), py = tz(cz0 + (rnd() - 0.5)*5); P(px + 1, py + 3, 1, 3, '#3a8a3a'); P(px, py, 3, 3, fc[0]); P(px + 1, py + 1, 1, 1, fc[1]); } }
+  for(let i=0;i<500;i++){ const px = tx(wxr()), py = tz(wzr()); P(px, py, 3, 2, '#8e8c82'); P(px, py, 3, 1, '#c4c2b6'); P(px + 1, py + 2, 2, 1, 'rgba(40,40,30,0.4)'); }
+  // 4. 흙길: 큰길에서 사냥터로 가는 샛길
+  for(const [x0, z0, x1, z1] of trails){
+    const L = Math.hypot(x1 - x0, z1 - z0), N = Math.ceil(L*3);
+    for(let i=0;i<=N;i++){ const t = i/N, wx = x0 + (x1 - x0)*t + Math.sin(t*9)*0.5, wz = z0 + (z1 - z0)*t + Math.cos(t*7)*0.5;
+      for(let k=0;k<6;k++){ const ox = (rnd() - 0.5)*3.1, oz = (rnd() - 0.5)*3.1; P(tx(wx + ox), tz(wz + oz), 3, 3, ['#b89a6a', '#a88a5c', '#c8aa78', '#9a7e52'][(rnd()*4)|0]); } }
+    for(let i=0;i<N*2;i++){ const t = rnd(), wx = x0 + (x1 - x0)*t + (rnd() - 0.5)*2.6, wz = z0 + (z1 - z0)*t + (rnd() - 0.5)*2.6; P(tx(wx), tz(wz), 2, 2, rnd() < 0.5 ? '#8a7a5c' : '#d8c8a0'); }
+  }
+  // 5. 돌판 깔기: 모든 돌판은 같은 격자에 맞춰서 길·광장·가장자리가 이어져 보여요
+  const SL = 20, RH = 10, STONES = [[240,232,208],[232,222,196],[246,240,220],[224,214,188]], RIM = [[208,204,192],[196,192,180],[218,214,202],[186,182,170]];
+  const stoneArea = (b, clipFn, pal, grout) => {
+    x.save(); x.beginPath(); clipFn(); x.clip('evenodd');
+    const px0 = tx(b[0]), px1 = tx(b[1]), py0 = tz(b[2]), py1 = tz(b[3]);
+    for(let r = Math.floor(py0/RH); r*RH < py1; r++){ const yy = r*RH, off = (r & 1)*(SL/2);
+      for(let sx = Math.floor((px0 - off)/SL)*SL + off; sx < px1; sx += SL){
+        const p = pal[(hh(sx, yy, 21)*pal.length)|0], bb = (hh(sx, yy, 22) - 0.5)*14;
+        P(sx, yy, SL, RH, grout); P(sx + 1, yy + 1, SL - 2, RH - 2, col(p[0] + bb, p[1] + bb, p[2] + bb));
+        P(sx + 1, yy + 1, SL - 2, 1, col(p[0] + bb + 10, p[1] + bb + 10, p[2] + bb + 8)); P(sx + 1, yy + RH - 2, SL - 2, 1, col(p[0] + bb - 20, p[1] + bb - 20, p[2] + bb - 16));
+        for(let q=0;q<4;q++) P(sx + 2 + (hh(sx, yy, 30 + q)*(SL - 5)|0), yy + 2 + (hh(sx, yy, 40 + q)*(RH - 5)|0), 1, 1, hh(sx, yy, 50 + q) < 0.5 ? 'rgba(120,108,84,0.55)' : 'rgba(255,255,244,0.6)');
+        if(hh(sx, yy, 60) < 0.07) P(sx + 1 + (hh(sx, yy, 61)*(SL - 6)|0), yy + RH - 3, 4, 2, 'rgba(110,160,90,0.85)');
+      } }
+    x.restore();
+  };
+  const rectPath = (cx, cz, w, h) => () => x.rect(tx(cx - w/2), tz(cz - h/2), w*UX, h*UX);
+  for(const [cx, cz, w, h, kind] of RR) if(kind === 'e'){ P(tx(cx - w/2), tz(cz - h/2), w*UX, h*UX, '#c8bd9a'); for(let i=0;i<w*h*2;i++) P(tx(cx + (rnd() - 0.5)*w), tz(cz + (rnd() - 0.5)*h), 2, 2, rnd() < 0.5 ? '#b0a584' : '#dcd2b0'); }
+  for(const [cx, cz, w, h, kind] of RR) if(kind === 'r') stoneArea([cx - w/2, cx + w/2, cz - h/2, cz + h/2], rectPath(cx, cz, w, h), STONES, '#a89c7c');
+  for(const a of aprons){
+    if(a[0] === 'ring') stoneArea([a[1] - a[4], a[1] + a[4], a[2] - a[4], a[2] + a[4]], () => { x.arc(tx(a[1]), tz(a[2]), a[4]*UX, 0, 6.2832); x.moveTo(tx(a[1]) + a[3]*UX, tz(a[2])); x.arc(tx(a[1]), tz(a[2]), a[3]*UX, 0, 6.2832); }, STONES, '#a89c7c');
+    else stoneArea([a[1] - a[3]/2, a[1] + a[3]/2, a[2] - a[4]/2, a[2] + a[4]/2], rectPath(a[1], a[2], a[3], a[4]), STONES, '#a89c7c');
+  }
+  // 6. 섬 가장자리 돌띠
+  for(const [cx, cz, w, h] of [[0, -112.2, 160, 3.6], [0, 100.8, 160, 3.6], [-78.4, -6, 3.2, 214], [78.4, -6, 3.2, 214]]) stoneArea([cx - w/2, cx + w/2, cz - h/2, cz + h/2], rectPath(cx, cz, w, h), RIM, '#7a7668');
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.anisotropy = 4; return t;
+}
+
 // ── 선계 곤륜산 맵: 곤륜 마을('town')과 곤륜 천궁('palace') 두 곳을 같은 설계로 지어요 ──
 function buildSeonMap(O, mode){
   const TOWN = mode === 'town', HALL = !TOWN, here = TOWN ? (() => isSeon()) : (() => isCheon());
@@ -18620,31 +18703,19 @@ function buildSeonMap(O, mode){
   for(let i=0;i<6;i++) box(150 - i*20, 5, 212 - i*28, [0x9a948a, 0x867f76, 0x726b64, 0x5f5953, 0x4d4843, 0x3d3935][i], 0, -4.5 - i*5, -7, g, true);
   for(let i=0;i<34;i++){ const p = spot(8); if(p) box(rand(8, 18), 0.04, rand(8, 16), i%2 ? 0x72b862 : 0x96d880, p[0], 0.07 + i*0.002, p[1], g, true); }   // 풀밭 얼룩
   // 2. 길: 큰길(남북) · 동서 길 · 광장 둘레 · 정자로 가는 샛길
-  const road = (x, z, w, d) => box(w, 0.1, d, 0xf4eedc, x, 0.13, z, g, true), edge = (x, z, w, d) => box(w, 0.12, d, 0xc8bfa4, x, 0.12, z, g, true);
+  const RR = [], road = (x, z, w, d) => RR.push([x, z, w, d, 'r']), edge = (x, z, w, d) => RR.push([x, z, w, d, 'e']);   // 길은 바닥 그림에 그려요
   edge(0, -7, 8.4, 206); road(0, -7, 7, 206); edge(0, AZ, 150, 7.4); road(0, AZ, 150, 6);
   if(HALL){ road(46, 58, 4, 12); road(-46, 58, 4, 12); road(48, -54, 4, 12); }   // 정자 앞 짧은 길 (큰길 쪽)
-  if(HALL){ box(88, 0.1, 4, 0xf4eedc, 0, 0.13, 58, g, true); box(4, 0.1, 112, 0xf4eedc, 48, 0.13, 2, g, true); box(4, 0.1, 62, 0xf4eedc, -46, 0.13, 27, g, true); }
-  // ── 바닥 꾸미기: 풀밭 색 얼룩 타일 · 돌길 포장 · 풀포기와 들꽃 · 섬 가장자리 돌띠 ──
-  { const nz = (x, z) => Math.sin(x*0.085 + 1.3)*Math.cos(z*0.063) + Math.sin((x + z)*0.047)*0.7 + Math.sin(x*0.21)*Math.sin(z*0.19)*0.35;
-    const GR = [0x6eb85c, 0x78c064, 0x82c86e, 0x8cd078, 0x98d884, 0xa4dc8c];
-    for(let x = -75; x < 78; x += 6) for(let z = -111; z < 102; z += 6){
-      const v = nz(x, z), k = Math.max(0, Math.min(GR.length - 1, Math.floor((v + 2)/4*GR.length + rand(-0.6, 0.6))));
-      box(5.9, 0.04, 5.9, GR[k], x + 3, 0.12, z + 3, g, true); }
-    // 돌길 포장: 큰길(남북)과 동서 길에 돌판을 깔아요
-    const slab = (x, z, w, d, i) => box(w, 0.05, d, i % 3 === 0 ? 0xe8e0c8 : i % 3 === 1 ? 0xf6f0de : 0xefe8d2, x, 0.2, z, g, true);
-    let n = 0;
-    for(let z = -108; z < 95; z += 3.6) { slab(-1.75, z + 1.8, 3.1, 3.2, n++); slab(1.75, z + 1.8, 3.1, 3.2, n++ + 1); }
-    for(let x = -76; x < 76; x += 3.6) { if(Math.abs(x) < 5) continue; slab(x + 1.8, AZ - 1.4, 3.2, 2.5, n++); slab(x + 1.8, AZ + 1.4, 3.2, 2.5, n++ + 1); }
-    // 풀포기 · 들꽃 · 작은 돌
-    for(let i=0;i<260;i++){ const x = rand(-75, 75), z = rand(-108, 98); if(Math.abs(x) < 5.2 || Math.abs(z - AZ) < 5 || Math.hypot(x - AX, z - AZ) < 25) continue;
-      const c = [0x4aa04a, 0x56ae54, 0x3a9040][i % 3], h = rand(0.5, 0.9); box(0.12, h, 0.12, c, x, h/2 + 0.1, z, g, true); box(0.12, h*0.8, 0.12, c, x + 0.22, h*0.4 + 0.1, z + 0.1, g, true); box(0.12, h*0.7, 0.12, c, x - 0.2, h*0.35 + 0.1, z - 0.1, g, true); }
-    for(let i=0;i<160;i++){ const x = rand(-75, 75), z = rand(-108, 98); if(Math.abs(x) < 5.2 || Math.abs(z - AZ) < 5 || Math.hypot(x - AX, z - AZ) < 25) continue;
-      box(0.2, 0.2, 0.2, [0xffffff, 0xffe680, 0xffb0d0, 0xc8a8ff][i % 4], x, 0.32, z, g, true); box(0.06, 0.25, 0.06, 0x4aa04a, x, 0.2, z, g, true); }
-    for(let i=0;i<46;i++){ const x = rand(-74, 74), z = rand(-108, 98); if(Math.abs(x) < 5.2 || Math.abs(z - AZ) < 5 || Math.hypot(x - AX, z - AZ) < 25) continue;
-      const w = rand(0.8, 2), d = rand(0.7, 1.6); box(w, 0.2, d, [0x9a948a, 0xb8b2a4, 0x867f76][i % 3], x, 0.2, z, g, true).rotation.y = rand(0, 3); }
-    // 섬 가장자리: 돌띠와 잔디 가림
-    for(const [x, z, w, d] of [[0, -111, 158, 3], [0, 99.5, 158, 3], [-78, -6, 3, 214], [78, -6, 3, 214]]){ box(w, 0.16, d, 0xcfc7b0, x, 0.14, z, g, true); box(w > d ? w : w - 1.4, 0.08, w > d ? d - 1.4 : d, 0xe6dfca, x, 0.22, z, g, true); }
-  }
+  if(HALL){ road(0, 58, 88, 4); road(48, 2, 4, 112); road(-46, 27, 4, 62); }
+  // 바닥 그림 한 장: 풀밭 · 돌길 · 사냥터 · 광장 둘레 · 가장자리를 그려서 깔아요
+  try{
+    const zs = TOWN ? [[SEON_ZONES.sbam.x - O.x, SEON_ZONES.sbam.z - O.z, SEON_ZONES.sbam.r, 'bamboo'], [SEON_ZONES.smon.x - O.x, SEON_ZONES.smon.z - O.z, SEON_ZONES.smon.r, 'peach'], [SEON_ZONES.ssol.x - O.x, SEON_ZONES.ssol.z - O.z, SEON_ZONES.ssol.r, 'camp']] : [];
+    const tr = TOWN ? [[4, -54, 28, -54], [-4, 54, -28, 54], [-4, -62, -28, -62]] : [];
+    const ap = [['ring', AX, AZ, 23, 28.5]].concat(TOWN ? [['rect', 0, 76, 46, 16], ['rect', 0, -98, 26, 12]] : [['rect', 0, 76, 24, 16]]);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(160, 216), new THREE.MeshLambertMaterial({map:seonFloorTex(mode, RR, zs, ap, tr)}));
+    const uv = fl.geometry.attributes.uv, u0 = 28/216, u1 = 188/216; for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i) < 0.5 ? u0 : u1, uv.getY(i));
+    fl.rotation.x = -Math.PI/2; fl.position.set(0, 0.125, -6); fl.receiveShadow = true; fl.userData.noMerge = true; g.add(fl);
+  }catch(err){ console.warn('seon-floor', err); }
   // 3. 가운데 광장(전투장): 태극 문양과 돌아가는 팔괘
   const arena = new THREE.Group(); arena.position.set(AX, 0, AZ); g.add(arena);
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(23, 23, 0.2, 48), new THREE.MeshLambertMaterial({color:0xf4eed8})); disc.position.y = 0.2; arena.add(disc);
@@ -18767,7 +18838,7 @@ function buildSeonMap(O, mode){
     const zoneSign = (x, z, ry, text, bg, fg2, h) => { const q = new THREE.Group(); q.position.set(x, 0, z); q.rotation.y = ry; g.add(q);
       for(const s2 of [-1,1]) box(0.5, h || 6, 0.5, 0x6a3a1a, s2*3.4, (h || 6)/2, 0, q, true);
       const sb = signBoard(text, 7.4, 1.3, bg, fg2); sb.position.set(0, (h || 6) + 0.2, 0); q.add(sb); box(8.2, 0.3, 0.5, GDC, 0, (h || 6) - 0.6, 0, q, true); };
-    const patch = (x, z, r, c1, c2) => { box(r*2, 0.05, r*2, c1, x, 0.17, z, g, true); box(r*1.5, 0.05, r*1.5, c2, x + 1, 0.18, z - 1, g, true); };
+    const patch = () => {};   // 사냥터 바닥은 바닥 그림에 그려요
     // 1. 죽순 숲 (동쪽 · 58,-48)
     { const cx = 52, cz = -54; patch(cx, cz, 28, 0x5aa04a, 0x6ab85a);
       for(let i=0;i<18;i++){ const a = i/18*Math.PI*2 + 0.2, r = rand(27.5, 31); bamboo(cx + Math.cos(a)*r, cz + Math.sin(a)*r, 3.4, 3.4, 5); }
