@@ -784,12 +784,45 @@ function canvasTex(draw, size, rx, ry){
   return t;
 }
 const grassTex = canvasTex((x,s) => {
-  for(let i=0;i<2;i++) for(let j=0;j<2;j++){ x.fillStyle=(i+j)%2?'#7fd05c':'#8bdb67'; x.fillRect(i*32,j*32,32,32); }
-  const gc = ['#74c652','#99e476','#6dbd4b','#a8ee82','#68b848'];
-  for(let k=0;k<70;k++){ x.fillStyle = gc[Math.random()*gc.length|0]; const w = 2 + (Math.random()*3|0); x.fillRect(Math.random()*61|0, Math.random()*61|0, w, w); }
-  for(let k=0;k<5;k++){ x.fillStyle = ['#ffffff','#ffd9e6','#fff1a8'][k%3]; x.fillRect(Math.random()*61|0, Math.random()*61|0, 2, 2); }
-}, 64, 60, 60);
-
+  // 들판 전체를 한 장으로 그려요 (반복 무늬 없음). 1칸 = 5픽셀 정도
+  let sd = 20241; const rn = () => (sd = (sd*1664525 + 1013904223) >>> 0) / 4294967296;
+  x.fillStyle = '#82d160'; x.fillRect(0, 0, s, s);
+  // 1) 큰 얼룩: 밝은 풀 · 짙은 풀이 넓게 섞여요
+  for(let k=0;k<150;k++){
+    const px = rn()*s, py = rn()*s, r = 40 + rn()*130, dark = rn() < 0.5;
+    x.fillStyle = dark ? 'rgba(52,140,64,0.07)' : 'rgba(170,236,120,0.08)';
+    for(let q=0;q<3;q++){ x.beginPath(); x.ellipse(px, py, r*(1 - q*0.28), r*0.7*(1 - q*0.28), rn()*3, 0, 6.3); x.fill(); }
+  }
+  // 2) 흙이 드러난 곳과 풀이 눌린 길 자국
+  for(let k=0;k<34;k++){
+    const px = rn()*s, py = rn()*s, r = 10 + rn()*26;
+    x.fillStyle = 'rgba(150,120,66,0.14)'; x.beginPath(); x.ellipse(px, py, r*1.4, r, rn()*3, 0, 6.3); x.fill();
+    x.fillStyle = 'rgba(170,138,80,0.2)'; x.beginPath(); x.ellipse(px, py, r*0.8, r*0.55, rn()*3, 0, 6.3); x.fill();
+    for(let j=0;j<10;j++){ x.fillStyle = rn() < 0.5 ? '#9a7a46' : '#b8955a'; x.fillRect((px + (rn() - 0.5)*r*2)|0, (py + (rn() - 0.5)*r*1.4)|0, 3, 3); }
+  }
+  // 3) 아주 작은 칸무늬 (5픽셀 격자)로 복셀 느낌
+  for(let j=0;j<s;j+=3) for(let i=0;i<s;i+=3){
+    const v = rn();
+    if(v < 0.22){ x.fillStyle = 'rgba(40,120,50,0.10)'; x.fillRect(i, j, 3, 3); }
+    else if(v > 0.86){ x.fillStyle = 'rgba(170,240,130,0.12)'; x.fillRect(i, j, 3, 3); }
+  }
+  // 4) 풀잎 뭉치: 어두운 뿌리 + 밝은 끝
+  for(let k=0;k<4200;k++){
+    const px = rn()*s|0, py = rn()*s|0, h = 4 + (rn()*3|0)*2;
+    x.fillStyle = rn() < 0.5 ? '#58ae4c' : '#4a9e44'; x.fillRect(px, py, 2, h);
+    x.fillStyle = '#9ee67a'; x.fillRect(px, py, 2, 2);
+    if(rn() < 0.5){ x.fillStyle = '#58ae4c'; x.fillRect(px + 2, py + 2, 2, h - 2); x.fillStyle = '#9ee67a'; x.fillRect(px + 2, py + 2, 2, 2); }
+  }
+  // 5) 토끼풀 · 작은 돌 · 꽃무리
+  for(let k=0;k<420;k++){ const px = rn()*s|0, py = rn()*s|0; x.fillStyle = '#3f9a46'; x.fillRect(px, py, 6, 3); x.fillRect(px + 3, py - 3, 3, 9); x.fillStyle = '#66c858'; x.fillRect(px + 3, py, 3, 3); }
+  for(let k=0;k<110;k++){ const px = rn()*s|0, py = rn()*s|0; x.fillStyle = '#7d8a7a'; x.fillRect(px, py, 6, 3); x.fillStyle = '#b4c0ae'; x.fillRect(px, py, 3, 3); }
+  const fl = ['#ffffff', '#ffd0e0', '#fff0a0', '#d8c8ff', '#ffb0a0'];
+  for(let k=0;k<70;k++){
+    const cx = rn()*s, cy = rn()*s, col = fl[k % fl.length];
+    for(let j=0;j<4 + (rn()*6|0);j++){ const px = (cx + (rn() - 0.5)*50)|0, py = (cy + (rn() - 0.5)*50)|0;
+      x.fillStyle = '#3f9a46'; x.fillRect(px + 1, py + 3, 2, 5); x.fillStyle = col; x.fillRect(px, py, 4, 4); x.fillStyle = '#ffd23f'; x.fillRect(px + 1, py + 1, 2, 2); }
+  }
+}, 1024, 1, 1);
 // 세계마다 어울리는 땅: 지옥은 용암 갈라진 현무암, 천국은 구름 대리석, 우주는 별가루 덮인 암석
 const hellTex = canvasTex((x, s) => {
   x.fillStyle = '#241210'; x.fillRect(0, 0, s, s);
