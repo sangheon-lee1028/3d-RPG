@@ -2023,6 +2023,7 @@ function worldTick(dt){
     for(const w of wingSets) if(w.g.visible) w.g.rotation.y = w.side*(0.35 + Math.sin(T*w.speed + w.phase)*0.2);
     for(const h of haloSets) h.g.position.y = Math.sin(T*2.5)*0.05;
   }
+  if(ragFloor){ const on = !!(DG.active && DG.rag); ragFloor.visible = on; if(on){ ragFloor.position.set(ARENA.x, 0.32, ARENA.z); ragFloor.material.opacity = 0.82 + Math.sin(T*3)*0.12; } }
   flames.forEach((f,i) => { const k = 0.85 + Math.sin(T*14 + i*2.1)*0.15; f.scale.set(k, 1 + Math.sin(T*11 + i)*0.25, k); });
   const inside = !P.inCar && P.x > HALL.x0 && P.x < HALL.x1 && P.z > HALL.z0 && P.z < HALL.z1;
   hallRoof.visible = !inside && REALM !== 'void';   // 앞벽은 그대로 보이게
@@ -14536,6 +14537,27 @@ function startRagnarok(){
   $('#fade').classList.add('on');
   setTimeout(() => { if(inAsg !== 'city'){ inAsg = 'city'; asgEnv(); } P.x = ASG.x + RAG_SPOT.x; P.z = ASG.z + RAG_SPOT.z + 12; go(); $('#fade').classList.remove('on'); }, 900);
 }
+
+// 라그나로크 동안 광장 바닥이 불바다로 갈라져요 (전투가 끝나면 사라져요)
+var ragFloor = null;
+(function(){ try {
+  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  let sd = 4242; const R = () => (sd = (sd*1664525 + 1013904223) >>> 0) / 4294967296;
+  x.fillStyle = 'rgba(20,6,4,0.55)'; x.fillRect(0, 0, S, S);
+  for(let k=0;k<60;k++){ const px = R()*S, py = R()*S, r = 30 + R()*90; x.fillStyle = R() < 0.5 ? 'rgba(60,14,8,0.35)' : 'rgba(0,0,0,0.3)'; x.beginPath(); x.ellipse(px, py, r, r*0.7, R()*3, 0, 6.3); x.fill(); }
+  for(let k=0;k<54;k++){
+    let cx = S/2 + (R() - 0.5)*S*0.9, cy = S/2 + (R() - 0.5)*S*0.9, ang = R()*6.28; const pts = [[cx, cy]], n = 7 + (R()*8|0);
+    for(let q=0;q<n;q++){ ang += (R() - 0.5)*1.2; cx += Math.cos(ang)*(18 + R()*30); cy += Math.sin(ang)*(18 + R()*30); pts.push([cx, cy]); }
+    for(const [col, w] of [['rgba(255,70,20,0.35)', 12], ['#e8420f', 6], ['#ff9a30', 3.5], ['#ffe27a', 1.5]]){ x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for(const p of pts.slice(1)) x.lineTo(p[0], p[1]); x.stroke(); }
+  }
+  for(let k=0;k<10;k++){ const px = R()*S, py = R()*S, r = 14 + R()*30; x.fillStyle = 'rgba(255,80,20,0.35)'; x.beginPath(); x.ellipse(px, py, r*1.5, r*1.1, R()*3, 0, 6.3); x.fill(); x.fillStyle = '#e8420f'; x.beginPath(); x.ellipse(px, py, r, r*0.7, R()*3, 0, 6.3); x.fill(); x.fillStyle = '#ffb040'; x.beginPath(); x.ellipse(px, py, r*0.5, r*0.3, 0, 0, 6.3); x.fill(); }
+  for(let k=0;k<500;k++){ x.fillStyle = R() < 0.5 ? '#ff7a2a' : '#ffd060'; x.fillRect(R()*S|0, R()*S|0, 3, 3); }
+  // 가장자리는 부드럽게 사라져요
+  x.globalCompositeOperation = 'destination-in'; const g = x.createRadialGradient(S/2, S/2, S*0.25, S/2, S/2, S/2); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.7, 'rgba(0,0,0,0.9)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter;
+  ragFloor = new THREE.Mesh(new THREE.PlaneGeometry(52, 52), new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2}));
+  ragFloor.rotation.x = -Math.PI/2; ragFloor.visible = false; ragFloor.userData.keep = true; ragFloor.renderOrder = 2; scene.add(ragFloor);
+} catch(err){ console.warn('rag-floor', err); } })();
 function ragFoe(id){ return NEMESES.find(q => q.id === id); }
 function ragSpawn(){   // 넷이 한꺼번에 나타나요. 처음엔 모두 멈춰 있어요
   DG.phase = 'boss'; DG.tAtk = 700*0.8;   // 셋의 스킬 피해는 80%
