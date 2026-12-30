@@ -890,6 +890,7 @@ box(ISX*2-60, 10, HALF + ISS - 60, 0x7a7c89, 0, -20, (ISS - HALF)/2, scene, true
 const signTexs = [];
 let REALM = 'empire', inDungeon = false, inHall = false, heroSel = null, trial = null;
 const hellHorns = [], heavenHalos = [];
+let tuftRealmHook = null;   // 세계가 바뀔 때 풀 덤불·꽃 줄기 색을 바꿔 주는 함수
 function R3(e, h, v, sp){ return REALM === 'hell' ? h : REALM === 'heaven' ? v : REALM === 'space' ? (sp === undefined ? e : sp) : e; }
 const spaceGear = [], spaceSpin = [], gateSpin = [], voidGear = [], voidSpin = [];
 const HELL_TEXT = {
@@ -1879,6 +1880,7 @@ function applyRealm(to){
     const orig = realmOrig.get(o);
     o.material = to === 'empire' ? orig : (Array.isArray(orig) ? orig.map(m => realmMat(m, to)) : realmMat(orig, to));
   });
+  if(tuftRealmHook) tuftRealmHook(to);
   scene.background.setHex(R3(0x9fd8ff, 0x2a0a0e, 0xcfeaff, 0x04051a));
   scene.fog.color.setHex(R3(0x9fd8ff, 0x3a0c10, 0xf3ecff, 0x0a0b24));
   scene.fog.near = R3(70, 45, 60, 55); scene.fog.far = R3(190, 160, 200, 210);
@@ -2302,6 +2304,7 @@ for(let i=0;i<14;i++){
     tufts.setMatrixAt(i, o3.matrix); tufts.setColorAt(i, tmpC.setHex(greens[i % greens.length]));
   });
   tufts.userData.center = [0, 0]; scene.add(tufts);
+  const tuftBase = spots.map((sp, i) => greens[i % greens.length]);
   // 꽃밭: 줄기 + 꽃잎 + 노란 꽃술
   const palettes = [[0xff7aa8,0xffa6c8],[0xffffff,0xfff3d6],[0xffd23f,0xffe680],[0xb98cff,0xd8b8ff],[0xff9a4a,0xffc07a],[0x7ac8ff,0xb0e0ff]];
   const fl = [];
@@ -2319,6 +2322,15 @@ for(let i=0;i<14;i++){
     stems.setColorAt(i, tmpC.setHex(0x4fae3c)); heads.setColorAt(i, tmpC.setHex(f[2])); cores.setColorAt(i, tmpC.setHex(0xffd23f));
   });
   for(const im of [stems, heads, cores]){ im.userData.center = [0, 0]; scene.add(im); }
+  // 천국에서는 풀이 초록이 아니라 금빛·진주빛 별풀로 보여요
+  const heavenTufts = [0xffe9a0, 0xffd6e8, 0xfff4c8, 0xe8dcff, 0xffdca0], tc = new THREE.Color();
+  tuftRealmHook = realm => {
+    const hv = realm === 'heaven';
+    for(let i=0;i<tuftBase.length;i++) tufts.setColorAt(i, tc.setHex(hv ? heavenTufts[i % 5] : tuftBase[i]));
+    if(tufts.instanceColor) tufts.instanceColor.needsUpdate = true;
+    for(let i=0;i<fl.length;i++) stems.setColorAt(i, tc.setHex(hv ? 0xf0dca0 : 0x4fae3c));
+    if(stems.instanceColor) stems.instanceColor.needsUpdate = true;
+  };
 
   // 나비
   const bfCols = [0xffb347, 0xff7aa8, 0xffffff, 0x7ac8ff, 0xffe14d];
