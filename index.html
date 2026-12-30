@@ -929,6 +929,31 @@ const SPACE_ZONE = {slime:'별가루 슬라임 성운', mush:'소행성 버섯 �
 const ADMIN_SPK = {name:'우주 관리자 아스트라', title:'천체궁 1층, 별들의 질서를 지키는 관리자', por:'⚖️'};
 const CREATOR_SPK = {name:'우주왕 오리온', title:'아스트라를 다스리는 별들의 왕', por:'🌌'};
 const RC = () => REALM_CFG[REALM];
+// 표지판 판때기를 게임 UI처럼: 둥근 모서리 · 진한 테두리 · 금색 안쪽 선 · 위아래 그라데이션 · 반짝이 · 리벳
+function hexShade(hex, k){   // k>0 밝게, k<0 어둡게
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex)); if(!m) return hex;
+  const n = parseInt(m[1], 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if(k >= 0){ r += (255 - r)*k; g += (255 - g)*k; b += (255 - b)*k; } else { r *= 1 + k; g *= 1 + k; b *= 1 + k; }
+  return `rgb(${r|0},${g|0},${b|0})`;
+}
+function hexLum(hex){ const m = /^#?([0-9a-f]{6})$/i.exec(String(hex)); if(!m) return 0.5; const n = parseInt(m[1], 16); return (0.299*(n >> 16) + 0.587*((n >> 8) & 255) + 0.114*(n & 255))/255; }
+function rrPath(x, px, py, pw, ph, r){ x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + pw, py, px + pw, py + ph, r); x.arcTo(px + pw, py + ph, px, py + ph, r); x.arcTo(px, py + ph, px, py, r); x.arcTo(px, py, px + pw, py, r); x.closePath(); }
+function drawPlate(x, w, h, BG){
+  const r = Math.min(h*0.24, 46);
+  rrPath(x, 2, 2, w - 4, h - 4, r); x.fillStyle = '#241431'; x.fill();                       // 진한 겉 테두리
+  rrPath(x, 10, 10, w - 20, h - 20, r*0.8); x.fillStyle = '#e8a91f'; x.fill();                 // 금색 띠
+  rrPath(x, 16, 16, w - 32, h - 32, r*0.7); x.fillStyle = '#7a4a10'; x.fill();                 // 금색 띠 안쪽 그림자
+  rrPath(x, 19, 19, w - 38, h - 38, r*0.65);
+  const gr = x.createLinearGradient(0, 19, 0, h - 19); gr.addColorStop(0, hexShade(BG, 0.35)); gr.addColorStop(0.5, BG); gr.addColorStop(1, hexShade(BG, -0.22));
+  x.fillStyle = gr; x.fill();
+  x.save(); rrPath(x, 19, 19, w - 38, h - 38, r*0.65); x.clip();                               // 위쪽 반짝이
+  x.fillStyle = 'rgba(255,255,255,0.20)'; x.fillRect(0, 19, w, (h - 38)*0.42);
+  x.fillStyle = 'rgba(255,255,255,0.12)'; x.beginPath(); x.moveTo(w*0.12, h); x.lineTo(w*0.2, 0); x.lineTo(w*0.26, 0); x.lineTo(w*0.18, h); x.fill();
+  x.restore();
+  for(const [cx, cy] of [[r*0.55 + 14, r*0.55 + 14], [w - r*0.55 - 14, r*0.55 + 14], [r*0.55 + 14, h - r*0.55 - 14], [w - r*0.55 - 14, h - r*0.55 - 14]]){   // 리벳
+    x.fillStyle = '#241431'; x.beginPath(); x.arc(cx, cy, 9, 0, 6.3); x.fill(); x.fillStyle = '#ffd86a'; x.beginPath(); x.arc(cx, cy, 6.5, 0, 6.3); x.fill(); x.fillStyle = 'rgba(255,255,255,0.7)'; x.beginPath(); x.arc(cx - 2, cy - 2, 2.4, 0, 6.3); x.fill();
+  }
+}
 function textTex(text, w, h, bg, fg){
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const draw = () => {
@@ -937,11 +962,16 @@ function textTex(text, w, h, bg, fg){
     const hl = RM && RM[text];
     const label = hl || text, BG = hl && bg ? R3(bg, '#3b1f2b', '#ffffff', '#0d1030') : bg, FG = hl && bg ? R3(fg, '#ff8a5c', '#d4a017', '#9fd8ff') : fg;
     x.clearRect(0,0,w,h);
-    if(BG){ x.fillStyle = BG; x.fillRect(0,0,w,h); x.strokeStyle = '#3b2f5c'; x.lineWidth = 14; x.strokeRect(7,7,w-14,h-14); }
+    if(BG) drawPlate(x, w, h, BG);
     let fs = Math.floor(h*0.5); x.font = `${fs}px Jua, 'Malgun Gothic', sans-serif`;
-    { const maxW = w - 56, mw = x.measureText(label).width; if(mw > maxW){ fs = Math.max(12, Math.floor(fs*maxW/mw)); x.font = `${fs}px Jua, 'Malgun Gothic', sans-serif`; } }   // 긴 글씨는 칸에 맞게 줄여요
+    { const maxW = w - (BG ? 120 : 56), mw = x.measureText(label).width; if(mw > maxW){ fs = Math.max(12, Math.floor(fs*maxW/mw)); x.font = `${fs}px Jua, 'Malgun Gothic', sans-serif`; } }   // 긴 글씨는 칸에 맞게 줄여요
     x.textAlign = 'center'; x.textBaseline = 'middle';
     if(!BG){ x.lineWidth = h*0.14; x.strokeStyle = '#3b2f5c'; x.lineJoin = 'round'; x.strokeText(label, w/2, h/2+4); }
+    if(BG){   // 글씨: 두꺼운 테두리 + 살짝 그림자로 읽기 쉽게
+      const light = hexLum(BG) > 0.5; x.lineJoin = 'round';
+      x.fillStyle = 'rgba(0,0,0,0.28)'; x.fillText(label, w/2 + 3, h/2 + 8);
+      x.lineWidth = Math.max(6, fs*0.16); x.strokeStyle = light ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.7)'; x.strokeText(label, w/2, h/2 + 4);
+    }
     x.fillStyle = FG; x.fillText(label, w/2, h/2+4);
   };
   draw();
@@ -955,8 +985,9 @@ if(document.fonts && document.fonts.load){
 function signBoard(text, bw, bh, bg, fg){
   const g = new THREE.Group();
   const tex = textTex(text, 768, Math.round(768*bh/bw), bg, fg);
-  box(bw+0.3, bh+0.3, 0.3, 0x8b5a2b, 0, 0, 0, g);
-  const m = new THREE.MeshBasicMaterial({map:tex, depthTest:false});   // 건물에 가려지지 않게
+  box(bw+0.3, bh+0.3, 0.3, 0x4a2f1a, 0, 0, 0, g);
+  if(bg){ for(const sx of [-1,1]) for(const sy of [-1,1]) box(0.34, 0.34, 0.4, 0xffc93c, sx*(bw/2 + 0.02), sy*(bh/2 + 0.02), 0, g, true); }
+  const m = new THREE.MeshBasicMaterial({map:tex, depthTest:false, alphaTest:0.5});   // 건물에 가려지지 않게
   const front = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), m); front.position.z = 0.16; front.renderOrder = 30; g.add(front);
   const back = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), m); back.position.z = -0.16; back.rotation.y = Math.PI; back.renderOrder = 30; g.add(back);
   return g;
