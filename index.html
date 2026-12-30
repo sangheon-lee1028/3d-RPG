@@ -2652,8 +2652,7 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
     { const sk = new THREE.Group(); sk.position.set(0,F2 + 8,-106); g.add(sk); box(9,7,1.4,BN,0,0,0,sk,true); box(6,2.4,1.2,BN,0,-4,0.1,sk,true); for(const k of [-1,1]){ box(2,2.4,0.4,RDG,k*2.2,0.6,0.8,sk,true); box(0.6,2.4,0.5,0x0a0204,k*2.2,0.6,0.85,sk,true); tilt(box(1.6,9,1.2,BN,k*4.6,5.5,0,sk,true),0,0,-k*0.45); tilt(box(1,6,0.9,BN,k*7.4,9.6,0,sk,true),0,0,-k*0.9); } box(1,2,0.5,0x0a0204,0,-1,0.8,sk,true); for(let i=0;i<8;i++) box(0.6,1.2,0.4,BN,-2.8 + i*0.8,-4.9,0.8,sk,true); }
     for(const sx of [-1,1]){ box(1.8,6,1.8,BK,sx*6.5,F2 + 3.8,-104.4,g); box(2.6,0.6,2.6,0x2a1014,sx*6.5,F2 + 6.8,-104.4,g,true); flames.push(box(1.8,3,1.8,ORG,sx*6.5,F2 + 8.6,-104.4,g,true)); box(0.9,1.6,0.9,gm(0xffd23f),sx*6.5,F2 + 9.4,-104.4,g,true); }
     for(const sx of [-1,1]){ box(2.6,0.12,31,ORG,sx*9,0.1,-92,g,true); box(0.6,0.5,31.4,BK,sx*10.8,0.25,-92,g); box(0.6,0.5,31.4,BK,sx*7.2,0.25,-92,g); }
-    for(let i=0;i<46;i++) tilt(box(0.6,rand(2,5),0.6,BK,rand(-17,17),F2 + 8.2 + (i%2 ? 0 : 0),-rand(79,106),g,true),Math.PI,0,0);
-    for(let i=0;i<22;i++) tilt(box(0.6,rand(1.6,3.4),0.6,BK,rand(-17,17),6.6,-rand(79,106),g,true),Math.PI,0,0);
+    for(let i=0;i<14;i++) tilt(box(0.6,rand(1.6,3),0.6,BK,rand(-17,17),HH - 1.4,-rand(79,106),g,true),Math.PI,0,0);   // 천장 가시: 시야를 가리지 않게 적게 · 짧게 · 맨 위에만
     for(const sx of [-1,1]) for(let z=-80; z>=-106; z-=6){ box(0.12,5,0.12,0x3a3a40,sx*18.7,4.6,z,g,true); box(0.5,0.5,0.5,BN,sx*18.6,2.2,z,g,true); }
     keepAll(g); }
   // 천상궁: 황금 날개와 후광 왕좌 · 구름 · 스테인드글라스 · 빛줄기
@@ -2661,8 +2660,7 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
     for(const sd of [-1,1]){ const w = new THREE.Group(); w.position.set(sd*2.4,F2 + 7.5,-105.4); w.rotation.set(0,sd*0.2,sd*0.25); g.add(w); for(let i=0;i<9;i++){ box(1,0.4,1.4,i%2 ? GD : WH,sd*(1 + i*1.2),-i*0.55,0,w,true); box(0.5,0.2,6.4 - i*0.5,i%2 ? WH : CR,sd*(1.5 + i*1.2),-0.2 - i*0.55,0.05,w,true); } }
     const halo = new THREE.Group(); halo.position.set(0,F2 + 7.6,-105.8); g.add(halo); for(let i=0;i<36;i++){ const a = i/36*Math.PI*2; box(i%2 ? 0.4 : 0.7,i%2 ? 0.4 : 0.7,0.3,i%3 ? GG : gm(0xffffff),Math.cos(a)*4.2,Math.sin(a)*4.2,0,halo,true); } gateSpin.push({g:halo, axis:'z', speed:0.1});
     box(7,17,5,mk(0xfff4c8,0.1),0,F2 + 8.5,-104,g,true);
-    for(let i=0;i<14;i++) box(rand(3,7),rand(0.8,1.6),rand(2,4),WH,rand(-15,15),15.4 + rand(0,1),-rand(80,106),g,true);
-    for(let i=0;i<8;i++) box(rand(3,6),rand(0.6,1.2),rand(2,4),WH,rand(-15,15),5.8,-rand(80,106),g,true);
+    for(let i=0;i<6;i++) box(rand(3,6),rand(0.5,0.9),rand(2,4),WH,rand(-15,15),HH - 0.6,-rand(80,106),g,true);   // 천장 구름: 시야를 가리지 않게 적게 · 얇게 · 맨 위에만
     const cols = [0xff6a8a,0xffd23f,0x6adf8a,0x6aa8ff,0xb06cff];
     for(const sx of [-1,1]) for(let z=-82; z>=-100; z-=9){ box(0.2,5.4,2.6,GD,sx*19,F2 + 4.6,z,g,true); for(let i=0;i<6;i++) box(0.22,0.8,2.4,mk(cols[(((i + z)%5) + 5)%5],0.65),sx*18.92,F2 + 2.6 + i*0.8,z,g,true); box(0.2,4,2.6,GD,sx*19,3.4,z,g,true); for(let i=0;i<5;i++) box(0.22,0.7,2.4,mk(cols[(i + 2)%5],0.65),sx*18.92,1.8 + i*0.7,z,g,true); }
     for(const sx of [-1,1]) stripe(g,sx*5.6,-83,13,0xfff4c8,0.19);
