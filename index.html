@@ -2822,6 +2822,85 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
     mkp(37, {door:true}, 0, -77.49, Math.PI);
   }
 } catch(err){ console.warn('hall-walls', err); } })();
+
+/* ===== 본관 1층 천장(2층 바닥 아랫면): 격자 보 + 움푹한 칸 + 문양 ===== */
+(function(){ try {
+  const U = 24;
+  const PAL = {
+    empire:{beam:'#c89a2a', beamD:'#6a4a10', pan:'#e6dcf0', panD:'#bfb2d6', mark:'#c23a30'},
+    hell:{beam:'#4a1a16', beamD:'#160808', pan:'#2a1214', panD:'#1a0a0c', mark:'#ff5a1f'},
+    heaven:{beam:'#e8c050', beamD:'#a07c20', pan:'#f4f0ff', panD:'#d6d2f0', mark:'#7ab0f0'},
+    space:{beam:'#2a3a78', beamD:'#0c1230', pan:'#141a48', panD:'#0a0e2c', mark:'#7fe8ff'},
+  };
+  function ceilTex(key, W, D){
+    const w = Math.round(W*U), h = Math.round(D*U), pal = PAL[key], c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    let sd = key.length*313 + W*7; const R = () => (sd = (sd*1664525 + 1013904223) >>> 0) / 4294967296;
+    x.fillStyle = pal.beamD; x.fillRect(0, 0, w, h);
+    const CS = 4.5;   // 칸 크기 (유닛)
+    for(let cz = 0; cz*CS < D; cz++) for(let cx = 0; cx*CS < W; cx++){
+      const px = cx*CS*U + 7, py = cz*CS*U + 7, pw = Math.min(CS*U, w - cx*CS*U) - 14, ph = Math.min(CS*U, h - cz*CS*U) - 14;
+      if(pw < 20 || ph < 20) continue;
+      x.fillStyle = pal.panD; x.fillRect(px, py, pw, ph);
+      x.fillStyle = pal.pan; x.fillRect(px + 5, py + 5, pw - 10, ph - 10);
+      x.fillStyle = 'rgba(0,0,0,0.20)'; x.fillRect(px + 5, py + 5, pw - 10, 4); x.fillRect(px + 5, py + 5, 4, ph - 10);   // 안쪽 그림자
+      x.strokeStyle = pal.beam; x.lineWidth = 3; x.strokeRect(px + 1.5, py + 1.5, pw - 3, ph - 3);
+      const mx = px + pw/2, my = py + ph/2, r = Math.min(pw, ph)*0.22;
+      x.save(); x.lineWidth = 2.5; x.strokeStyle = pal.mark; x.fillStyle = pal.mark;
+      if(key === 'empire'){ x.beginPath(); x.moveTo(mx, my - r); x.lineTo(mx + r*0.8, my); x.lineTo(mx, my + r); x.lineTo(mx - r*0.8, my); x.closePath(); x.fill(); x.fillStyle = pal.beam; x.fillRect(mx - 3, my - r*0.5, 6, r); x.fillRect(mx - r*0.4, my - 3, r*0.8, 6); }
+      else if(key === 'hell'){ x.shadowColor = pal.mark; x.shadowBlur = 8; x.beginPath(); x.arc(mx, my, r, 0, 6.3); x.stroke(); x.beginPath(); for(let k=0;k<5;k++){ const a = -1.5708 + k*2.5133; x.lineTo(mx + Math.cos(a)*r, my + Math.sin(a)*r); } x.closePath(); x.stroke(); }
+      else if(key === 'heaven'){ x.strokeStyle = pal.beam; x.beginPath(); x.arc(mx, my, r*0.5, 0, 6.3); x.stroke(); for(let k=0;k<12;k++){ const a = k/12*6.283; x.beginPath(); x.moveTo(mx + Math.cos(a)*r*0.7, my + Math.sin(a)*r*0.7); x.lineTo(mx + Math.cos(a)*r*(k % 2 ? 1 : 1.25), my + Math.sin(a)*r*(k % 2 ? 1 : 1.25)); x.stroke(); } }
+      else { x.shadowColor = pal.mark; x.shadowBlur = 8; x.beginPath(); x.arc(mx, my, r*0.5, 0, 6.3); x.stroke(); x.save(); x.translate(mx, my); x.rotate(-0.4); x.beginPath(); x.ellipse(0, 0, r*1.1, r*0.3, 0, 0, 6.3); x.stroke(); x.restore(); for(let k=0;k<5;k++){ x.fillStyle = '#ffffff'; x.fillRect(px + 12 + R()*(pw - 24), py + 12 + R()*(ph - 24), 2, 2); } }
+      x.restore();
+    }
+    // 보(들보) 하이라이트 선
+    x.fillStyle = pal.beam;
+    for(let cx = 0; cx*CS*U <= w; cx++) x.fillRect(cx*CS*U - 2, 0, 4, h);
+    for(let cz = 0; cz*CS*U <= h; cz++) x.fillRect(0, cz*CS*U - 2, w, 4);
+    const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t;
+  }
+  for(const key of ['empire','hell','heaven','space']){
+    const g = hallSets[key]; if(!g) continue;
+    for(const [W, D, cx, cz] of [[31, 29, -3, -92], [6, 12.5, 15.5, -100.25]]){
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({map:ceilTex(key, W, D)}));
+      m.rotation.x = Math.PI/2; m.position.set(cx, F2 - 0.52, cz); m.userData.keep = true; g.add(m);
+    }
+  }
+} catch(err){ console.warn('hall-ceiling', err); } })();
+
+/* ===== 본관 바닥 (1층 · 2층): 세계별 대리석 타일 ===== */
+(function(){ try {
+  const U = 24;
+  const PAL = {empire:{t:[112,104,142], g:'#d9a520', glow:null}, hell:{t:[70,34,36], g:'#ff5a1f', glow:'#ff5a1f'}, heaven:{t:[108,106,146], g:'#f0c456', glow:null}, space:{t:[46,54,122], g:'#46dcf0', glow:'#7fe8ff'}};
+  function floorTex(key, W, D){
+    const w = Math.round(W*U), h = Math.round(D*U), pal = PAL[key], c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    let sd = key.length*571 + W*3; const R = () => (sd = (sd*1664525 + 1013904223) >>> 0) / 4294967296;
+    const T = 2.5*U; x.fillStyle = '#10101a'; x.fillRect(0, 0, w, h);
+    for(let j=0; j*T < h; j++) for(let i=0; i*T < w; i++){
+      const px = i*T, py = j*T, b = (R() - 0.5)*22, t = pal.t;
+      x.fillStyle = `rgb(${t[0] + b|0},${t[1] + b|0},${t[2] + b + 4|0})`; x.fillRect(px + 1.5, py + 1.5, T - 3, T - 3);
+      x.fillStyle = 'rgba(255,255,255,0.16)'; x.fillRect(px + 1.5, py + 1.5, T - 3, 3); x.fillRect(px + 1.5, py + 1.5, 3, T - 3);
+      x.fillStyle = 'rgba(0,0,0,0.24)'; x.fillRect(px + 1.5, py + T - 4.5, T - 3, 3); x.fillRect(px + T - 4.5, py + 1.5, 3, T - 3);
+      for(let k=0;k<9;k++){ x.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.10)'; x.fillRect(px + 5 + R()*(T - 12), py + 5 + R()*(T - 12), 3, 3); }
+      if((i + j) % 2 === 0){ x.fillStyle = 'rgba(255,255,255,0.05)'; x.fillRect(px + 1.5, py + 1.5, T - 3, T - 3); }
+      if(key === 'hell' && R() < 0.22){ x.strokeStyle = '#ff7a2a'; x.lineWidth = 2; x.shadowColor = '#ff5a1f'; x.shadowBlur = 6; x.beginPath(); let cx = px + R()*T, cy = py + R()*T; x.moveTo(cx, cy); for(let k=0;k<4;k++){ cx += (R() - 0.5)*30; cy += (R() - 0.5)*30; x.lineTo(cx, cy); } x.stroke(); x.shadowBlur = 0; }
+      if(key === 'space' && R() < 0.4){ x.fillStyle = '#ffffff'; x.fillRect(px + 6 + R()*(T - 14), py + 6 + R()*(T - 14), 2, 2); }
+      if(key === 'heaven' && R() < 0.3){ x.fillStyle = `rgba(${R() < 0.5 ? '255,200,220' : '190,220,255'},0.25)`; x.beginPath(); x.ellipse(px + T/2, py + T/2, T*0.35, T*0.22, R()*3, 0, 6.3); x.fill(); }
+    }
+    // 5칸마다 굵은 줄 (금색 · 불빛 · 푸른 빛)
+    x.fillStyle = pal.g; if(pal.glow){ x.shadowColor = pal.glow; x.shadowBlur = 6; }
+    for(let i=0; i*2*T < w; i++) x.fillRect(i*2*T - 1.5, 0, 3, h);
+    for(let j=0; j*2*T < h; j++) x.fillRect(0, j*2*T - 1.5, w, 3);
+    x.shadowBlur = 0;
+    const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.anisotropy = 4; return t;
+  }
+  for(const key of ['empire','hell','heaven','space']){
+    const g = hallSets[key]; if(!g) continue;
+    for(const [W, D, cx, cz, y] of [[37, 29.5, 0, -92, 0.145], [31, 29, -3, -92, F2 + 0.008], [6, 12.5, 15.5, -100.25, F2 + 0.008]]){
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshLambertMaterial({map:floorTex(key, W, D)}));
+      m.rotation.x = -Math.PI/2; m.position.set(cx, y, cz); m.receiveShadow = true; m.userData.keep = true; g.add(m);
+    }
+  }
+} catch(err){ console.warn('hall-floor', err); } })();
 var castleSets = {};
 (function(){
   const T4 = [[-41,-113],[41,-113],[-41,-57],[41,-57]], H = 11, HH = 17;
