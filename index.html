@@ -2629,14 +2629,14 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
   const build = (key, kind) => { const g = new THREE.Group(); scene.add(g); hallSets[key] = g; g.visible = false; const th = TH[key];
     // 1층: 샹들리에 · 벽 깃발 · 석상 · 바닥 빛줄기 · 장군의 대결 문양
     for(const z of [-80,-87,-95,-103]) chand(g,0,5,z,th); chand(g,-9,5,-99,th); chand(g,9,5,-99,th);
-    for(const z of [-80,-87,-94,-101]){ banner(g,-18.9,5.3,z,Math.PI/2,th.c1,th.c2); }
-    banner(g,18.9,5.3,-101,-Math.PI/2,th.c1,th.c2);
+    for(const z of [-80,-87,-94,-101]){ banner(g,-18.34,5.3,z,Math.PI/2,th.c1,th.c2); }
+    banner(g,18.34,5.3,-101,-Math.PI/2,th.c1,th.c2);
     figure(g,17.2,0,-99,-Math.PI/2,kind,th); figure(g,17.2,0,-105,-Math.PI/2,kind,th); figure(g,-15.2,0,-78.6,Math.PI,kind,th); figure(g,15.5,0,-106,0,kind,th);
     for(const sx of [-1,1]){ stripe(g,sx*2.9,-83,13,th.c2,0.2); stripe(g,sx*9,-92,28,th.c2,0.17); }
     { const sg = new THREE.Group(); sg.position.set(0,0.22,-99); g.add(sg); for(let i=0;i<40;i++){ const a = i/40*Math.PI*2; box(0.5,0.05,0.5,i%2 ? th.c2 : th.metal,Math.cos(a)*7.4,0,Math.sin(a)*7.4,sg,true); } for(let i=0;i<6;i++){ const pv = new THREE.Group(); pv.rotation.y = i*Math.PI/3; sg.add(pv); box(14.6,0.04,0.3,th.c2,0,0,0,pv,true); } gateSpin.push({g:sg, axis:'y', speed:0.05}); }
     // 2층: 샹들리에 · 깃발 · 왕좌 옆 석상
     for(const z of [-82,-90]) chand(g,-2,13,z,th,true); chand(g,-10,13,-98,th); chand(g,6,13,-98,th);
-    for(const z of [-82,-90,-98]){ banner(g,-18.9,F2 + 5.2,z,Math.PI/2,th.c1,th.c2); }
+    for(const z of [-82,-90,-98]){ banner(g,-18.34,F2 + 5.2,z,Math.PI/2,th.c1,th.c2); }
     figure(g,-7,F2 + 0.8,-105,0,kind,th); figure(g,7,F2 + 0.8,-105,0,kind,th);
     for(const sx of [-1,1]) for(const z of [-82,-89,-96]){ for(const sz of [-1,1]) for(const sxx of [-1,1]) box(0.12,15,0.12,th.c2,sx*12 + sxx*0.95,8,z + sz*0.95,g,true); }
     return g; };
@@ -2644,7 +2644,7 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
   { const g = build('empire', 'knight'), GD = 0xffc93c, RY = 0xd8344a, BL = 0x2a4ab0;
     for(const sx of [-1,1]){ box(1.2,10,1.2,GD,sx*5.8,F2 + 5.8,-105.6,g,true); box(2.6,8,0.3,RY,sx*4.3,F2 + 6.4,-105.4,g,true); box(2.6,0.5,0.34,GD,sx*4.3,F2 + 2.3,-105.4,g,true); for(let i=0;i<4;i++) box(0.2,0.8,0.2,GD,sx*(3.4 + i*0.55),F2 + 2.0,-105.3,g,true); }
     box(13.6,1.4,1.4,GD,0,F2 + 10.8,-105.6,g,true); box(11,0.6,1,RY,0,F2 + 9.8,-105.5,g,true); for(let i=0;i<7;i++) box(0.7,1.8,0.7,GD,-3.6 + i*1.2,F2 + 12,-105.6,g,true); box(1.4,1.4,1.4,gm(0xff3b6b),0,F2 + 12.4,-105.6,g,true);
-    for(const sx of [-1,1]) for(const z of [-84,-92,-100]){ box(0.2,6,2.4,RY,sx*18.95,F2 + 3.6,z,g,true); box(0.24,1.8,1.6,GD,sx*18.9,F2 + 4.6,z,g,true); }
+    for(const sx of [-1,1]) for(const z of [-84,-92,-100]){ box(0.2,6,2.4,RY,sx*18.4,F2 + 3.6,z,g,true); box(0.24,1.8,1.6,GD,sx*18.4,F2 + 4.6,z,g,true); }
     for(const [x,z] of [[-14,-80],[14,-80]]){ box(1.2,2.4,1.2,0x5a3a22,x,1.2,z,g); box(1.6,0.3,1.6,GD,x,2.6,z,g,true); flames.push(box(0.9,1.2,0.9,gm(0xffb02e),x,3.4,z,g,true)); }
     keepAll(g); }
   // 마왕성: 해골 왕좌 배경 · 용암 줄기 · 종유석 가시 · 사슬
@@ -2653,7 +2653,7 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
     for(const sx of [-1,1]){ box(1.8,6,1.8,BK,sx*6.5,F2 + 3.8,-104.4,g); box(2.6,0.6,2.6,0x2a1014,sx*6.5,F2 + 6.8,-104.4,g,true); flames.push(box(1.8,3,1.8,ORG,sx*6.5,F2 + 8.6,-104.4,g,true)); box(0.9,1.6,0.9,gm(0xffd23f),sx*6.5,F2 + 9.4,-104.4,g,true); }
     for(const sx of [-1,1]){ box(2.6,0.12,31,ORG,sx*9,0.1,-92,g,true); box(0.6,0.5,31.4,BK,sx*10.8,0.25,-92,g); box(0.6,0.5,31.4,BK,sx*7.2,0.25,-92,g); }
     for(let i=0;i<14;i++) tilt(box(0.6,rand(1.6,3),0.6,BK,rand(-17,17),HH - 1.4,-rand(79,106),g,true),Math.PI,0,0);   // 천장 가시: 시야를 가리지 않게 적게 · 짧게 · 맨 위에만
-    for(const sx of [-1,1]) for(let z=-80; z>=-106; z-=6){ box(0.12,5,0.12,0x3a3a40,sx*18.7,4.6,z,g,true); box(0.5,0.5,0.5,BN,sx*18.6,2.2,z,g,true); }
+    for(const sx of [-1,1]) for(let z=-80; z>=-106; z-=6){ box(0.12,5,0.12,0x3a3a40,sx*18.4,4.6,z,g,true); box(0.5,0.5,0.5,BN,sx*18.35,2.2,z,g,true); }
     keepAll(g); }
   // 천상궁: 황금 날개와 후광 왕좌 · 구름 · 스테인드글라스 · 빛줄기
   { const g = build('heaven', 'angel'), WH = 0xffffff, CR = 0xfff4dc, GD = 0xffd86a, GG = gm(0xffe9a0);
@@ -2662,7 +2662,7 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
     box(7,17,5,mk(0xfff4c8,0.1),0,F2 + 8.5,-104,g,true);
     for(let i=0;i<6;i++) box(rand(3,6),rand(0.5,0.9),rand(2,4),WH,rand(-15,15),HH - 0.6,-rand(80,106),g,true);   // 천장 구름: 시야를 가리지 않게 적게 · 얇게 · 맨 위에만
     const cols = [0xff6a8a,0xffd23f,0x6adf8a,0x6aa8ff,0xb06cff];
-    for(const sx of [-1,1]) for(let z=-82; z>=-100; z-=9){ box(0.2,5.4,2.6,GD,sx*19,F2 + 4.6,z,g,true); for(let i=0;i<6;i++) box(0.22,0.8,2.4,mk(cols[(((i + z)%5) + 5)%5],0.65),sx*18.92,F2 + 2.6 + i*0.8,z,g,true); box(0.2,4,2.6,GD,sx*19,3.4,z,g,true); for(let i=0;i<5;i++) box(0.22,0.7,2.4,mk(cols[(i + 2)%5],0.65),sx*18.92,1.8 + i*0.7,z,g,true); }
+    for(const sx of [-1,1]) for(let z=-82; z>=-100; z-=9){ box(0.2,5.4,2.6,GD,sx*18.4,F2 + 4.6,z,g,true); for(let i=0;i<6;i++) box(0.22,0.8,2.4,mk(cols[(((i + z)%5) + 5)%5],0.65),sx*18.4,F2 + 2.6 + i*0.8,z,g,true); box(0.2,4,2.6,GD,sx*18.4,3.4,z,g,true); for(let i=0;i<5;i++) box(0.22,0.7,2.4,mk(cols[(i + 2)%5],0.65),sx*18.4,1.8 + i*0.7,z,g,true); }
     for(const sx of [-1,1]) stripe(g,sx*5.6,-83,13,0xfff4c8,0.19);
     keepAll(g); }
   // 천체궁: 홀로그램 별지도 · 궤도 고리 왕좌 · 기둥 네온 · 떠다니는 수정
@@ -2673,7 +2673,7 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
     { const gl = new THREE.Group(); gl.position.set(-9,F2 + 0.5,-96); g.add(gl); box(2.4,1,2.4,0x1a2250,0,0.5,0,gl,true); box(2.6,0.14,2.6,CY,0,1.05,0,gl,true); box(3.2,3.2,3.2,mk(0x7ff6ff,0.13),0,3,0,gl,true); box(1.2,1.2,1.2,gm(0xffd27a),0,3,0,gl,true); const o = new THREE.Group(); o.position.y = 3; gl.add(o); box(0.5,0.5,0.5,gm(0x6aa8ff),2.2,0,0,o,true); box(0.4,0.4,0.4,gm(0xff7a5a),-2.6,0,0,o,true); gateSpin.push({g:o, axis:'y', speed:0.9}); }
     for(let i=0;i<9;i++){ const q = tilt(box(0.8,rand(2,4),0.8,mk(i%2 ? 0x7ff6ff : 0xb06cff,0.55),rand(-7,7),F2 + rand(2,9),-rand(100,105),g,true),rand(-0.3,0.3),rand(0,3),rand(-0.3,0.3)); }
     for(let x=-16; x<=16; x+=4) for(const z of [-79,-107]) box(0.3,0.05,2.4,x%8 ? CY : VI,x,0.16,z,g,true);
-    for(const sx of [-1,1]) for(let z=-80; z>=-106; z-=6){ box(0.12,5,0.4,CY,sx*18.9,2.8,z,g,true); box(0.12,5,0.4,VI,sx*18.9,F2 + 2.8,z,g,true); }
+    for(const sx of [-1,1]) for(let z=-80; z>=-106; z-=6){ box(0.12,5,0.4,CY,sx*18.4,2.8,z,g,true); box(0.12,5,0.4,VI,sx*18.4,F2 + 2.8,z,g,true); }
     keepAll(g); }
   // ── 지붕 모양: 사각형이 아니게 (우주는 둥근 유리 돔과 둥근 탑, 마왕성은 가시 왕관, 천상궁은 황금 돔, 제국은 금 돔)
   const dome = (key, r, x, y, z, color, opa, doubleSide) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r,28,14,0,Math.PI*2,0,Math.PI/2), new THREE.MeshBasicMaterial({color, transparent:opa < 1, opacity:opa, side:doubleSide ? THREE.DoubleSide : THREE.FrontSide, depthWrite:opa >= 1})); m.position.set(x,y,z); m.userData.keep = true; m.visible = key === 'empire'; hallRoof.add(m); roofSets[key].push(m); return m; };
@@ -2691,6 +2691,110 @@ var hallSets = {}, roofSets = {empire:[], hell:[], heaven:[], space:[]};
     const band = new THREE.Mesh(new THREE.CylinderGeometry(6.55,6.55,0.5,28), new THREE.MeshBasicMaterial({color:0x7ff6ff})); band.position.set(tx,13,tz); band.userData.keep = true; band.visible = false; scene.add(band); roofSets.space.push(band); }
 })();
 
+
+/* ===== 본관 안쪽 벽면: 제국 · 마왕성 · 천상궁 · 천체궁 (벽돌 · 기둥 · 장식 띠 · 문양을 한 장에 그림) ===== */
+(function(){ try {
+  const U = 32, HH = 17;
+  const PAL = {
+    empire:{stone:[226,218,238], dark:[190,180,214], panel:[240,234,250], trim:'#d9a520', trimD:'#8a6410', acc:'#c23a30', glow:null},
+    hell:{stone:[92,50,54], dark:[58,30,34], panel:[44,20,26], trim:'#8a3420', trimD:'#2a0c0a', acc:'#ff5a1f', glow:'#ff5a1f'},
+    heaven:{stone:[250,248,255], dark:[226,230,248], panel:[238,244,255], trim:'#f0c456', trimD:'#b8902a', acc:'#6aa8f0', glow:'#fff0b0'},
+    space:{stone:[44,52,112], dark:[28,34,82], panel:[20,26,66], trim:'#46dcf0', trimD:'#1a6a80', acc:'#b06cff', glow:'#7fe8ff'},
+  };
+  const rgb = (c, d) => `rgb(${Math.max(0,Math.min(255,c[0]+d))|0},${Math.max(0,Math.min(255,c[1]+d))|0},${Math.max(0,Math.min(255,c[2]+d))|0})`;
+  function wallTex(key, W, opts){
+    const w = Math.round(W*U), h = HH*U, pal = PAL[key];
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    let sd = key.length*977 + W*13; const R = () => (sd = (sd*1664525 + 1013904223) >>> 0) / 4294967296;
+    const Y = yy => (HH - yy)*U;
+    x.fillStyle = rgb(pal.stone, 0); x.fillRect(0, 0, w, h);
+    // 돌벽돌 (줄눈 엇갈리게)
+    const blocks = (y0, y1, rowH, bw, base) => {
+      let r = 0;
+      for(let yy = y0; yy < y1 - 0.01; yy += rowH, r++){
+        const off = (r % 2)*bw/2;
+        for(let xx = -off; xx < W; xx += bw){
+          const b = (R() - 0.5)*18, px = xx*U, py = Y(yy + rowH), bw2 = bw*U, bh = rowH*U;
+          x.fillStyle = rgb(base, b); x.fillRect(px + 1, py + 1, bw2 - 2, bh - 2);
+          x.fillStyle = 'rgba(255,255,255,0.14)'; x.fillRect(px + 1, py + 1, bw2 - 2, 3); x.fillRect(px + 1, py + 1, 3, bh - 2);
+          x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(px + 1, py + bh - 4, bw2 - 2, 3); x.fillRect(px + bw2 - 4, py + 1, 3, bh - 2);
+          for(let k=0;k<7;k++){ x.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.10)'; x.fillRect(px + 4 + R()*(bw2 - 10), py + 4 + R()*(bh - 10), 3, 2); }
+          if(pal.glow && key === 'hell' && R() < 0.10){ x.fillStyle = 'rgba(255,90,31,0.75)'; x.fillRect(px + 1, py + bh - 3, bw2*(0.3 + R()*0.6), 2); }
+        }
+      }
+    };
+    const band = (y0, y1, col, colD) => {   // 띠 (위에 밝은 선, 아래에 그림자)
+      x.fillStyle = col; x.fillRect(0, Y(y1), w, (y1 - y0)*U);
+      x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(0, Y(y1), w, 3);
+      x.fillStyle = colD; x.fillRect(0, Y(y0) - 4, w, 4);
+    };
+    const dentils = (y0, y1) => { for(let xx = 0.3; xx < W; xx += 0.9){ x.fillStyle = pal.trimD; x.fillRect(xx*U, Y(y1), 0.5*U, (y1 - y0)*U); x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(xx*U, Y(y1), 0.5*U, 2); } };
+    const emblem = (cx, cy, r) => {   // 판넬 가운데 문양
+      const px = cx*U, py = Y(cy), rr = r*U;
+      x.save(); x.lineWidth = 3;
+      if(key === 'empire'){ x.fillStyle = pal.acc; x.beginPath(); x.moveTo(px, py - rr); x.lineTo(px + rr*0.8, py); x.lineTo(px, py + rr); x.lineTo(px - rr*0.8, py); x.closePath(); x.fill(); x.strokeStyle = pal.trim; x.stroke(); x.fillStyle = pal.trim; x.fillRect(px - rr*0.5, py - rr*0.15, rr, rr*0.3); x.fillRect(px - rr*0.15, py - rr*0.5, rr*0.3, rr); }
+      else if(key === 'hell'){ x.strokeStyle = pal.acc; x.shadowColor = pal.acc; x.shadowBlur = 12; x.beginPath(); x.arc(px, py, rr, 0, 6.3); x.stroke(); x.beginPath(); for(let k=0;k<5;k++){ const a = -1.5708 + k*2.5133; x.lineTo(px + Math.cos(a)*rr, py + Math.sin(a)*rr); } x.closePath(); x.stroke(); }
+      else if(key === 'heaven'){ x.strokeStyle = pal.trim; x.shadowColor = '#fff0b0'; x.shadowBlur = 10; x.beginPath(); x.arc(px, py, rr*0.55, 0, 6.3); x.stroke(); for(let k=0;k<16;k++){ const a = k/16*6.2832; x.beginPath(); x.moveTo(px + Math.cos(a)*rr*0.7, py + Math.sin(a)*rr*0.7); x.lineTo(px + Math.cos(a)*rr*(k % 2 ? 0.95 : 1.15), py + Math.sin(a)*rr*(k % 2 ? 0.95 : 1.15)); x.stroke(); } }
+      else { x.strokeStyle = pal.glow; x.shadowColor = pal.glow; x.shadowBlur = 10; x.beginPath(); x.arc(px, py, rr*0.5, 0, 6.3); x.stroke(); x.save(); x.translate(px, py); x.rotate(-0.4); x.beginPath(); x.ellipse(0, 0, rr*1.05, rr*0.3, 0, 0, 6.3); x.stroke(); x.restore(); x.fillStyle = pal.acc; x.beginPath(); x.arc(px + rr*0.8, py - rr*0.25, 4, 0, 6.3); x.fill(); }
+      x.restore();
+    };
+    const tier = base => {
+      // 아랫단 돌벽돌 · 굽도리 띠 · 판넬 + 기둥 · 처마 띠
+      blocks(base, base + 2.4, 1.2, 2.5, pal.dark);
+      band(base + 2.4, base + 2.8, pal.trim, pal.trimD);
+      const top = base + 7.0;
+      // 판넬 면
+      x.fillStyle = rgb(pal.panel, 0); x.fillRect(0, Y(top - 0.2), w, (top - 0.2 - (base + 2.8))*U);
+      for(let xx = 0.6; xx + 5.2 <= W + 0.01; xx += 6){
+        const px = xx*U, py = Y(top - 0.6), pw = 5.2*U, ph = (top - 0.6 - (base + 3.2))*U;
+        x.fillStyle = rgb(pal.stone, -6); x.fillRect(px, py, pw, ph);
+        x.fillStyle = rgb(pal.panel, key === 'hell' || key === 'space' ? 6 : -4); x.fillRect(px + 5, py + 5, pw - 10, ph - 10);
+        x.strokeStyle = pal.trim; x.lineWidth = 3; x.strokeRect(px + 2.5, py + 2.5, pw - 5, ph - 5);
+        x.fillStyle = 'rgba(0,0,0,0.20)'; x.fillRect(px + 5, py + ph - 8, pw - 10, 3);
+        emblem(xx + 2.6, (top - 0.6 + base + 3.2)/2 + 0.2, 0.95);
+      }
+      // 기둥 (판넬 사이)
+      for(let xx = 0; xx <= W + 0.01; xx += 6){
+        const px = xx*U - 0.45*U, py = Y(top), pw = 0.9*U, ph = (top - (base + 2.8))*U;
+        x.fillStyle = rgb(pal.stone, 4); x.fillRect(px, py, pw, ph);
+        x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillRect(px, py, 4, ph); x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(px + pw - 5, py, 5, ph);
+        x.fillStyle = pal.trim; x.fillRect(px - 5, py, pw + 10, 0.32*U); x.fillRect(px - 5, Y(base + 2.8) - 0.3*U, pw + 10, 0.3*U);   // 기둥머리 · 기둥밑
+        x.fillStyle = pal.trimD; x.fillRect(px - 5, py + 0.32*U - 3, pw + 10, 3);
+      }
+      band(top, top + 0.5, pal.trim, pal.trimD); dentils(top - 0.35, top);
+    };
+    blocks(0, HH, 1.2, 2.5, pal.stone);
+    tier(0); tier(7.5);
+    // 맨 위 처마 장식띠
+    band(HH - 1.5, HH, pal.trim, pal.trimD); x.fillStyle = rgb(pal.dark, -10); x.fillRect(0, Y(HH - 0.5), w, 0.5*U);
+    for(let xx = 0.4; xx < W; xx += 1.6){
+      const px = xx*U, py = Y(HH - 0.75);
+      if(key === 'hell'){ x.fillStyle = pal.acc; x.beginPath(); x.moveTo(px, py + 8); x.lineTo(px + 12, py - 14); x.lineTo(px + 24, py + 8); x.fill(); }
+      else if(key === 'heaven'){ x.strokeStyle = pal.trimD; x.lineWidth = 3; x.beginPath(); x.arc(px + 12, py - 2, 9, 0, 6.3); x.stroke(); }
+      else if(key === 'space'){ x.fillStyle = pal.glow; x.fillRect(px, py - 4, 20, 4); x.fillStyle = pal.acc; x.fillRect(px + 22, py - 4, 6, 4); }
+      else { x.fillStyle = pal.acc; x.fillRect(px, py - 10, 20, 16); x.fillStyle = pal.trimD; x.fillRect(px + 8, py - 14, 4, 24); }
+    }
+    // 세계별 분위기
+    if(key === 'hell'){ x.strokeStyle = 'rgba(255,110,40,0.65)'; x.lineWidth = 2; for(let k=0;k<12;k++){ let cx = R()*w, cy = Y(3 + R()*3); x.beginPath(); x.moveTo(cx, cy); for(let q=0;q<5;q++){ cx += (R() - 0.5)*30; cy += (R() - 0.3)*26; x.lineTo(cx, cy); } x.stroke(); } }
+    if(key === 'heaven'){ for(let k=0;k<40;k++){ x.fillStyle = `rgba(255,255,255,${0.10 + R()*0.18})`; x.beginPath(); x.ellipse(R()*w, Y(R()*5), 30 + R()*60, 6 + R()*10, 0, 0, 6.3); x.fill(); } }
+    if(key === 'space'){ for(let k=0;k<160;k++){ x.fillStyle = R() < 0.2 ? '#7fe8ff' : '#ffffff'; x.fillRect(R()*w, R()*h, 2, 2); } x.strokeStyle = 'rgba(127,232,255,0.55)'; x.lineWidth = 2; for(let k=0;k<10;k++){ let cx = R()*w, cy = Y(2.8 + R()*3.5); x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + 30 + R()*50, cy); x.lineTo(cx + 50 + R()*60, cy + (R() < 0.5 ? 14 : -14)); x.stroke(); } }
+    // 위로 갈수록 살짝 어둡게
+    const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(0,0,0,0.18)'); gr.addColorStop(0.35, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    if(opts && opts.door){ x.clearRect((W/2 - 4)*U, Y(8), 8*U, 8*U); }
+    const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.anisotropy = 4; return t;
+  }
+  for(const key of ['empire','hell','heaven','space']){
+    const g = hallSets[key]; if(!g) continue;
+    const mkp = (W, opts, px, pz, ry) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(W, HH), new THREE.MeshLambertMaterial({map:wallTex(key, W, opts), alphaTest: opts && opts.door ? 0.5 : 0}));
+      m.position.set(px, HH/2, pz); m.rotation.y = ry; g.add(m); m.userData.keep = true;
+    };
+    mkp(29, null, -18.49, -92, Math.PI/2);
+    mkp(29, null, 18.49, -92, -Math.PI/2);
+    mkp(37, null, 0, -106.49, 0);
+    mkp(37, {door:true}, 0, -77.49, Math.PI);
+  }
+} catch(err){ console.warn('hall-walls', err); } })();
 var castleSets = {};
 (function(){
   const T4 = [[-41,-113],[41,-113],[-41,-57],[41,-57]], H = 11, HH = 17;
