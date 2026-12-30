@@ -6163,7 +6163,7 @@ function dgGlowSprite(par, x, y, z, col, s, op){
   sp.position.set(x, y, z); sp.scale.set(s, s, 1); par.add(sp); return sp;
 }
 // 포장석 바닥: 돌마다 밝기가 다르고 금·이끼·마법진이 들어가요
-function dgFloorTex(base, glow){
+function dgFloorTex(base, glow, moss){
   return dgMk(1024, (x, S) => {
     const R = dgRng(7), N = 11, T = S/N; x.fillStyle = '#16141c'; x.fillRect(0, 0, S, S);
     for(let j=0;j<N;j++) for(let i=0;i<N;i++){
@@ -6173,7 +6173,7 @@ function dgFloorTex(base, glow){
       x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(px + 2, py + T - 5, T - 4, 3); x.fillRect(px + T - 5, py + 2, 3, T - 4);
       for(let k=0;k<30;k++){ x.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.09)'; x.fillRect(px + 4 + R()*(T - 10), py + 4 + R()*(T - 10), 3, 3); }
       if(R() < 0.25){ x.strokeStyle = 'rgba(0,0,0,0.5)'; x.lineWidth = 2; x.beginPath(); let cx = px + R()*T, cy = py + R()*T; x.moveTo(cx, cy); for(let k=0;k<5;k++){ cx += (R() - 0.5)*30; cy += (R() - 0.2)*26; x.lineTo(cx, cy); } x.stroke(); }
-      if(R() < 0.14){ x.fillStyle = 'rgba(70,120,60,0.55)'; for(let k=0;k<9;k++) x.fillRect(px + 3 + R()*20, py + T - 12 - R()*12, 6 + R()*8, 4 + R()*5); }
+      if(R() < 0.14 && moss){ x.fillStyle = 'rgba(70,120,60,0.55)'; for(let k=0;k<9;k++) x.fillRect(px + 3 + R()*20, py + T - 12 - R()*12, 6 + R()*8, 4 + R()*5); }
     }
     // 마법진: 이중 원 · 눈금 · 마름모
     const cx = S/2, cy = S/2; x.strokeStyle = glow; x.shadowColor = glow; x.shadowBlur = 10;
@@ -6214,7 +6214,7 @@ const DGDECO = {floorMat:null, bannerMat:null, glows:[], flames:[]};
 (function(){
   const X = ARENA.x, Z = ARENA.z, st = 0x6d6878, st2 = 0x524d5c;
   box(48,1,48,st2,X,-0.5,Z,scene);
-  const FLTEX = dgFloorTex([92,88,108], '#ffb454'); DGDECO.floorMat = new THREE.MeshLambertMaterial({map:FLTEX});
+  const FLTEX = dgFloorTex([92,88,108], '#ffb454', true); DGDECO.floorMat = new THREE.MeshLambertMaterial({map:FLTEX});
   { const fl = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), DGDECO.floorMat); fl.rotation.x = -Math.PI/2; fl.position.set(X, 0.03, Z); fl.receiveShadow = true; scene.add(fl); }
   const WLTEX = dgBrickTex([88,84,104]); const wallMat = new THREE.MeshLambertMaterial({map:WLTEX});
   const wall = (x,z,w,d) => { occluders.push(box(w,8,d,wallMat,x,4,z,scene)); addBoxCol(x,z,w,d); };
